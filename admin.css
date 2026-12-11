@@ -355,8 +355,14 @@ body {
 }
 
 .code-lang-dialog {
+  position: fixed;
+  inset: 0;
+  height: fit-content;
+  max-height: calc(100vh - 32px);
+  margin: auto;
   width: min(420px, calc(100vw - 32px));
   padding: 24px;
+  overflow-y: auto;
   border: 1px solid var(--md-outline-variant);
   border-radius: 20px;
   background: var(--md-surface-container-low);
