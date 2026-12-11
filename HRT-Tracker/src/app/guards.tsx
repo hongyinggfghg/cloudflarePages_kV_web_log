@@ -1,0 +1,43 @@
+import { useEffect } from 'react';
+import { pageAbove, type ViewKey } from '../hooks/useAppNavigation';
+
+interface ViewGoneGuardOptions {
+    authToken: string | null;
+    devMode: boolean;
+    ageBeta: boolean;
+    currentView: ViewKey;
+    onLeave: (view: ViewKey) => void;
+}
+
+/**
+ * A page whose guard below has gone false (signed out, developer mode off)
+ * renders nothing, leaving a blank screen. The browser's Forward can land on
+ * one after a sign-out, and an expired sign-in can leave one open, so step up
+ * to the page it belongs to.
+ */
+export const isViewGone = ({
+    authToken,
+    devMode,
+    ageBeta,
+    currentView,
+}: Omit<ViewGoneGuardOptions, 'onLeave'>): boolean =>
+    (!authToken &&
+        (currentView === 'share' ||
+            currentView === 'sessions' ||
+            currentView === 'two-factor' ||
+            currentView === 'edit-avatar' ||
+            currentView === 'account-diagnostics')) ||
+    (!devMode &&
+        (currentView === 'settings-milk-tea' ||
+            currentView === 'settings-cat-states' ||
+            currentView === 'settings-simulator')) ||
+    (!ageBeta && currentView === 'settings-age');
+
+export const useViewGoneGuard = (options: ViewGoneGuardOptions) => {
+    const gone = isViewGone(options);
+    const { currentView, onLeave } = options;
+
+    useEffect(() => {
+        if (gone) onLeave(pageAbove(currentView));
+    }, [gone, currentView, onLeave]);
+};

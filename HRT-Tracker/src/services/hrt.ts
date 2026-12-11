@@ -1,0 +1,83 @@
+import { apiEndpoint, apiRequest } from './apiClient';
+
+export interface HrtStatus {
+    holdUntil: number | null;
+    blockedCount: number;
+    passwordAdvice: boolean;
+}
+
+export interface HrtRequest {
+    id: string;
+    fingerprint: string;
+    deviceName: string;
+    country: string | null;
+    ip: string | null;
+    status: 'pending' | 'approved' | 'denied' | 'expired' | string;
+    createdAt: number;
+    expiresAt: number;
+    approvedAt: number | null;
+    deniedAt: number | null;
+    pqKeyFingerprint?: string | null;
+}
+
+export interface HrtDevice {
+    id: string;
+    fingerprint: string;
+    name: string;
+    createdAt: number;
+    lastSeenAt: number | null;
+    expiresAt: number;
+    revokedAt: number | null;
+    authScheme?: 'p256' | 'p256+ml-dsa-65' | string;
+    pqKeyFingerprint?: string | null;
+}
+
+export interface HrtTrustedIp {
+    id: string;
+    ip: string | null;
+    prefix: number;
+    label: string;
+    createdAt: number;
+    lastUsedAt: number | null;
+}
+
+export const hrtService = {
+    /** Public: whether this deployment has the hrt-tool pairing surface enabled. */
+    capability: async (): Promise<boolean> => {
+        try {
+            const response = await fetch(apiEndpoint('/api/hrt/capability'), {
+                headers: { Accept: 'application/json' },
+            });
+            if (!response.ok) return false;
+            const body = (await response.json()) as { supported?: unknown };
+            return body.supported === true;
+        } catch {
+            return false;
+        }
+    },
+    status: (token: string) => apiRequest<HrtStatus>(token, '/api/hrt/status'),
+    requests: async (token: string) =>
+        (await apiRequest<{ requests: HrtRequest[] }>(token, '/api/hrt/requests')).requests,
+    approve: (token: string, id: string, code: string, password: string, reauthCode = '') =>
+        apiRequest<{ ok: true }>(token, `/api/hrt/requests/${id}/approve`, {
+            body: {
+                code,
+                password,
+                ...(reauthCode.trim()
+                    ? /^\d{6}$/.test(reauthCode.trim())
+                        ? { totp_code: reauthCode.trim() }
+                        : { backup_code: reauthCode.trim() }
+                    : {}),
+            },
+        }),
+    deny: (token: string, id: string) => apiRequest<{ ok: true }>(token, `/api/hrt/requests/${id}/deny`, { body: {} }),
+    devices: async (token: string) => (await apiRequest<{ devices: HrtDevice[] }>(token, '/api/hrt/devices')).devices,
+    revoke: (token: string, id: string) =>
+        apiRequest<{ ok: true }>(token, `/api/hrt/devices/${id}/revoke`, { body: {} }),
+    trustedIps: async (token: string) =>
+        (await apiRequest<{ trustedIps: HrtTrustedIp[] }>(token, '/api/hrt/trusted-ips')).trustedIps,
+    addTrustedIp: (token: string, ip: string, label: string, password: string) =>
+        apiRequest<{ ok: true }>(token, '/api/hrt/trusted-ips', { body: { ip, label, password } }),
+    removeTrustedIp: (token: string, id: string) =>
+        apiRequest<{ ok: true }>(token, `/api/hrt/trusted-ips/${id}`, { method: 'DELETE' }),
+};

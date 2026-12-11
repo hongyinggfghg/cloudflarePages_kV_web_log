@@ -270,3 +270,7 @@ npx wrangler pages dev . --kv BLOG_KV --r2 IMG_R2 --binding ADMIN_TOKEN=your-loc
 ## 📄 开源协议
 
 本项目基于 [MIT License](LICENSE) 开源。
+
+## Oyama's HRT Tracker 集成
+
+上游应用源码、MIT 许可证和运行所需资源已集成在 [HRT-Tracker/](HRT-Tracker/)。博客继续从仓库根目录部署为 Cloudflare Pages；HRT Tracker 作为同仓库中的独立 Cloudflare Worker 部署。资源创建、数据库迁移、密钥和 Git 自动部署步骤见 [CLOUDFLARE_DEPLOYMENT.md](CLOUDFLARE_DEPLOYMENT.md)。公开部署请保留上游要求的 [药代模型出处](https://github.com/LaoZhong-Mihari/HRT-Recorder-PKcomponent-Test)。

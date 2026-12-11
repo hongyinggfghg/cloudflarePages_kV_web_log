@@ -1,0 +1,225 @@
+/* These styles serve both the "日常操作与安全" (everyday security) guide and
+   the HRT guide, which share the same `GuideArticle` renderer. The class names
+   stay `opsec-*` to avoid a large rename across the shared component, the two
+   pages and the E2E selectors. */
+
+/* No text-wrap: pretty or balance here. Safari applies them to Chinese and
+   Japanese by pulling lines short, which left the right edge of every
+   paragraph ragged on a phone.
+
+   The operations and security guide, read like any other page of the app:
+   the system face on the white page, the app's four sizes (13, 15, 20, 26px),
+   no boxes around the prose and no rules between its parts. Space does the
+   grouping. A section's title is the body size in a heavier weight, a part's
+   title (Basics, Advanced, Further reading) is one step up. */
+
+.opsec-prose {
+    color: var(--text);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+}
+/* Running text is justified so every line reaches the right edge, in every
+   language. Hyphenation (from the page's lang) keeps the gaps in Russian,
+   Ukrainian and Turkish lines small; headings and captions stay ragged. */
+.opsec-prose p,
+.opsec-prose li,
+.opsec-quote,
+.opsec-callout {
+    text-align: justify;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+}
+.opsec-prose h2,
+.opsec-prose h3 {
+    color: var(--text);
+    font-weight: 600;
+}
+.opsec-prose h2 {
+    margin: 2.5rem 0 0;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    letter-spacing: -0.01em;
+}
+.opsec-prose h3 {
+    margin: 2rem 0 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+}
+.opsec-prose h2 + .opsec-section h3,
+.opsec-prose h2 + .opsec-callout {
+    margin-top: 1.25rem;
+}
+.opsec-section-body > * + * {
+    margin-top: 0.875rem;
+}
+.opsec-section-body ul,
+.opsec-section-body ol {
+    padding-inline-start: 1.25rem;
+}
+.opsec-section-body ul {
+    list-style: disc;
+}
+.opsec-section-body ol {
+    list-style: decimal;
+}
+.opsec-section-body li + li {
+    margin-top: 0.5rem;
+}
+.opsec-section-body li::marker {
+    color: var(--border-strong);
+}
+
+.opsec-intro {
+    margin-top: 2rem;
+}
+
+/* The disclaimer is the app's quiet filled note, a little roomier: the one
+   thing on the page set apart, since it asks to be read first. */
+.opsec-disclaimer {
+    margin-top: 0.5rem;
+    padding: 1rem 1.125rem;
+    background-color: var(--surface-muted);
+    border-radius: var(--radius-lg);
+}
+.opsec-prose .opsec-disclaimer h2 {
+    margin: 0 0 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    letter-spacing: 0;
+}
+.opsec-disclaimer p {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.375rem;
+}
+.opsec-disclaimer p + p {
+    margin-top: 0.5rem;
+}
+
+/* A quotation is set in from the text and quieter, nothing more. */
+.opsec-quote {
+    padding-inline-start: 1.25rem;
+    color: var(--text-muted);
+}
+
+/* A Markdown alert: the same quiet note, its mark on the first line. */
+.opsec-callout {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    padding: 0.75rem 0.875rem;
+    background-color: var(--surface-muted);
+    border-radius: var(--radius-md);
+}
+.opsec-section-body > .opsec-callout {
+    margin-top: 1.25rem;
+}
+.opsec-callout + * {
+    margin-top: 1.25rem;
+}
+
+/* Display math sits in the text column, centred, and scrolls on its own if a
+   formula is wider than a phone. */
+.opsec-math {
+    margin: 1.25rem 0;
+}
+.opsec-math-body {
+    overflow-x: auto;
+    overflow-y: hidden;
+    color: var(--text);
+}
+.opsec-math .katex-display {
+    margin: 0;
+    padding: 0.25rem 0;
+}
+.opsec-math-caption {
+    margin-top: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.375rem;
+    text-align: center;
+}
+
+/* Mermaid diagrams use the same quiet frame as display math. The SVG is
+   generated locally from static content, never from user input. */
+.opsec-mermaid {
+    margin: 1.25rem 0;
+}
+.opsec-mermaid-body {
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+.opsec-mermaid-body svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+}
+.opsec-mermaid-loading {
+    min-height: 8rem;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-muted);
+}
+.opsec-mermaid-fallback {
+    margin: 0;
+    padding: 0.75rem;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+.opsec-mermaid-caption {
+    margin-top: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.375rem;
+    text-align: center;
+}
+
+/* ── contents ──────────────────────────────────────────────────────────── */
+
+.opsec-contents {
+    position: sticky;
+    top: 6.5rem;
+    align-self: start;
+    width: 11rem;
+}
+.opsec-contents ol {
+    max-height: calc(100dvh - 10rem);
+    margin-top: 0.5rem;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+.opsec-contents ol::-webkit-scrollbar {
+    display: none;
+}
+.opsec-contents-gap {
+    margin-top: 0.75rem;
+}
+.opsec-contents button {
+    display: block;
+    width: 100%;
+    padding: 0.25rem 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    text-align: start;
+    transition: color var(--duration-quick) var(--ease-standard);
+}
+:where(:root:not([data-input="touch"])) .opsec-contents button:hover {
+    color: var(--text);
+}
+.opsec-contents button.is-active {
+    color: var(--accent-ink);
+    font-weight: 500;
+}
+
+/* The global 7.75rem scroll padding is for History's day label; this page
+   only has the sticky title, and the sections carry their own scroll margin. */
+.main-view:has(.opsec-page) {
+    scroll-padding-top: 0;
+}
