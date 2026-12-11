@@ -36,7 +36,7 @@ PUBLIC_APP_ORIGIN = "https://roa-team.ccwu.cc"
 [[d1_databases]]
 binding = "DB"
 database_name = "hrt-tracker-prod"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "1961f907-0670-4557-a640-e6725e6c0e88"
 
 [[r2_buckets]]
 binding = "AVATAR_BUCKET"

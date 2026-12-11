@@ -30,14 +30,24 @@ npx wrangler d1 create hrt-tracker-prod
 npx wrangler r2 bucket create hrt-tracker-avatars
 ~~~~
 
-把 D1 命令输出的 `database_id` 填入 `HRT-Tracker/wrangler.toml` 的 `[[d1_databases]]` 区块，替换 `REPLACE_WITH_YOUR_D1_DATABASE_ID`。R2 桶名需要与 `bucket_name` 一致；首次创建前要在 Cloudflare Dashboard 启用 R2。然后应用远端迁移：
+D1 数据库已创建，`HRT-Tracker/wrangler.toml` 中的 `database_id` 已填写为 `1961f907-0670-4557-a640-e6725e6c0e88`；R2 桶名为 `hrt-tracker-avatars`。首次创建 R2 桶前需在 Cloudflare Dashboard 启用 R2。创建后应用远端迁移：
 
 ~~~~bash
 npm run wrangler:migrate:reconcile
 npm run wrangler:migrate:remote
 ~~~~
 
-`HRT-Tracker/wrangler.toml` 中的 D1/R2 配置用于运行迁移命令和独立本地 Worker。Pages 项目需要另外绑定同一资源：在 **Settings → Bindings** 添加 D1 binding `DB` 和 R2 binding `AVATAR_BUCKET`，并在部署前填好 D1 database ID、R2 bucket。
+`HRT-Tracker/wrangler.toml` 中的 D1/R2 配置用于运行迁移命令和独立本地 Worker。Pages 项目需在 **Settings → Bindings** 配置以下资源绑定（截图核对）：
+
+| 类型 | Pages 变量名 | 资源 |
+| --- | --- | --- |
+| KV 命名空间 | `BLOG_KV` | `blog_kv` |
+| KV 命名空间 | `log_01` | `log_01` |
+| D1 数据库 | `DB` | `hrt-tracker-prod`（ID：`1961f907-0670-4557-a640-e6725e6c0e88`）**示例ID不要填这个** |
+| R2 存储桶 | `AVATAR_BUCKET` | `hrt-tracker-avatars` |
+| R2 存储桶 | `IMG_R2` | `blog-img` |
+
+这些名称必须与代码读取的绑定名称一致；博客原有的 `BLOG_KV`、`log_01` 和 `IMG_R2` 绑定保持原样。
 
 ## Pages 环境变量与密钥
 
@@ -52,11 +62,12 @@ PowerShell 可生成 48 字节的 JWT 密钥：
 
 ~~~~powershell
 $jwtSecretValue = node -e "process.stdout.write(require('node:crypto').randomBytes(48).toString('base64'))"
+$jwtSecretValue
 ~~~~
 
 只把该变量的值粘贴到 Cloudflare Secret，不要提交到仓库。`PUBLIC_APP_ORIGIN` 由 Pages Function 按当前 Pages 域名自动设为 `https://你的域名/hrt`，所以生产和预览部署都会生成正确的分享与配对链接。若启用内置管理员账号，再同时添加 `ADMIN_USERNAME` 和 `ADMIN_PASSWORD` 两个 Secret。
 
-博客现有的 `BLOG_KV`、`IMG_R2` 绑定和变量继续保留；新增 Tracker 绑定时不要复用或改名。若启用 Pages Preview 部署，为预览环境建立独立 D1/R2 资源，避免预览版本读写生产 Tracker 数据。
+部署时不要复用或改名表中已有的绑定。若启用 Pages Preview 部署，为预览环境建立独立 D1/R2 资源，避免预览版本读写生产 Tracker 数据。
 
 ## 速率限制与定时清理
 
