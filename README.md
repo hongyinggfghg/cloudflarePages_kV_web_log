@@ -2,7 +2,7 @@
 
 一个**纯静态、零构建、零框架依赖**的无服务器个人博客系统：前端采用原生 HTML / CSS / JavaScript（Material Design 3 风格），后端基于 Cloudflare Pages Functions，文章与时间线数据存储在 Cloudflare Workers KV，并可选集成 Cloudflare R2 作为原生图床与外链服务。自带开箱即用的在线管理后台 `admin.html`。
 
-> 作者：红云（sunset_red） · 协议：[MIT](LICENSE)
+> 作者：（sunset_red） · 协议：[MIT](LICENSE)
 
 ---
 
