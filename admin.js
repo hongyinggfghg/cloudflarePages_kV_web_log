@@ -486,12 +486,28 @@
   });
 
 
-  async function loadTimeline() {
+  async function loadTimeline(reportError = false) {
+    const refreshBtn = $('#tlRefreshBtn');
+    if (!base()) {
+      if (reportError) msg('err', '请先填写 API 地址', 'cloud_off');
+      return false;
+    }
+
+    if (reportError) refreshBtn.disabled = true;
     try {
       const list = await fetchJSON(base() + '/api/timeline?t=' + Date.now());
-      renderTimeline(Array.isArray(list) ? list : []);
-    } catch (e) { /* 未连接时静默 */ }
+      if (!Array.isArray(list)) throw new Error('时间线接口返回格式无效');
+      renderTimeline(list);
+      if (reportError) msg('ok', '时间线已刷新', 'refresh');
+      return true;
+    } catch (e) {
+      if (reportError) msg('err', '刷新时间线失败：' + e.message, 'error');
+      return false;
+    } finally {
+      if (reportError) refreshBtn.disabled = false;
+    }
   }
+  $('#tlRefreshBtn').addEventListener('click', () => loadTimeline(true));
   let tlCache = [], tlEditing = -1;
   function renderTimeline(list) {
     tlCache = list;
