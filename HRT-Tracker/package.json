@@ -68,5 +68,11 @@
     "vite": "^6.4.5",
     "vite-plugin-pwa": "^1.3.0",
     "wrangler": "^4.155.0"
+  },
+  "allowScripts": {
+    "core-js@3.48.0": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true,
+    "workerd@1.20261023.1": true
   }
 }
