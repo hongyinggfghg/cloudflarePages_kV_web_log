@@ -1,133 +1,168 @@
 # cloudflarePages_kV_web_log
 
-一个**纯静态、零构建、零框架、零成本**的无服务器博客
+一个**纯静态、零构建、零框架依赖**的无服务器个人博客系统：前端采用原生 HTML / CSS / JavaScript（Material Design 3 风格），后端基于 Cloudflare Pages Functions，文章与时间线数据存储在 Cloudflare Workers KV，并可选集成 Cloudflare R2 作为原生图床与外链服务。自带开箱即用的在线管理后台 `admin.html`。
 
+> 作者：红云（sunset_red） · 协议：[MIT](LICENSE)
 
+---
 
 ## ✨ 功能特性
 
-- **单页应用**：hash 路由，`#/` 首页、`#/archive` 归档、`#/about` 关于、`#/post/:id` 文章页
-- **KV 驱动**：文章与时间线存于 Workers KV，后台一键发布/编辑/删除/备份
-- **Material Design 3 风格**：亮/暗双主题，View Transition 圆形扩散切换动画
-- **全文搜索**：标题/摘要/标签匹配、命中高亮、`/` 快捷键、分类 chips 过滤、标签云
-- **文章页**：h2/h3 自动生成目录 + 滚动高亮、顶部阅读进度条、代码卡片一键复制、上一篇/下一篇
-- **互动**：喜欢、收藏、分享复制链接（存于浏览器 localStorage）
-- **统计**：文章数、总字数、最近更新时间、建站天数、热门文章 Top4（按热度）
-- **响应式**：桌面侧边导航栏（nav rail）/ 移动端底部导航栏
-- **离线兜底**：KV 加载失败或本地 `file://` 打开时，自动使用 `script.js` 内置的演示文章
+### 博客前端（`index.html`）
+- **单页路由**：基于 Hash 的客户端路由，支持 `#/`（首页）、`#/archive`（归档）、`#/about`（关于）与 `#/post/:id`（文章详情）。
+- **Material Design 3 视觉与双主题**：内置亮/暗配色令牌，支持随系统偏好自动初始化及 View Transition 圆形扩散主题切换动画（偏好存于 `localStorage`）。
+- **首页布局与视差动效**：Hero 区域支持指针视差几何装饰；支持置顶大卡片（`featured: true`，缺省取最新文章）。
+- **检索与过滤**：支持按分类（`全部` / `前端` / `生活` / `game`）筛选、标题/摘要/标签实时模糊搜索与关键字高亮、`/` 快捷键快速聚焦搜索框、`Esc` 清空并失焦、侧栏标签云点击联动检索。
+- **文章阅读体验**：
+  - 自动提取 `h2` / `h3` 生成右侧目录（TOC），支持点击平滑跳转与滚动高亮追踪；
+  - 顶部阅读进度条、字数与阅读时长估算、上一篇/下一篇切换；
+  - `<pre>` 代码块自动封装为带语言标签与“复制”按钮的代码卡片，支持原生字符免手动转义渲染；
+  - 本地互动：喜欢（带粒子动画，基数按热度计算）、书签收藏与分享链接复制（状态存于 `localStorage`）。
+- **归档与关于页**：按年份倒序归档文章列表；关于页展示站点文章数、建站天数、时间线、常用工具标签与个人社交链接。
+- **响应式与离线兜底**：桌面端侧边导航栏（Nav Rail）+ 移动端底部导航栏（Bottom Nav）；在 `file://` 本地直接打开或 KV 请求失败时自动回落使用 `script.js` 内置演示文章。
 
-## 🏗️ 架构
+### 管理后台与图床（`admin.html` + `functions/`）
+- **文章管理**：新建、覆盖更新（同 `id`）、载入云端文章编辑、删除；提供 HTML 快捷插入工具栏、实时字数/阅读时长统计、HTML 实时预览与 `Ctrl/Cmd + Enter` 快捷发布。
+- **时间线管理**：直接在后台追加、行内编辑（支持取消）与删除关于页的时间线条目（自动按日期倒序排列）。
+- **R2 图床管理（可选）**：支持点击选择、拖拽与全局 `Ctrl + V` 粘贴上传（光标在正文编辑区时自动插入 `<figure>` 标签）；支持游标分页加载、复制外链 / Markdown、插入正文、设为封面及删除；兼容 PicGo / ShareX 第三方上传。
+- **一键备份**：将云端全部文章与时间线打包导出为 `hongyun-blog-backup-YYYY-MM-DD.json`。
 
-```
+---
+
+## 🏗️ 系统架构
+
+```text
 浏览器
- ├── 静态资源：index.html / base.css / style.css / script.js   ← Cloudflare Pages
- ├── 数据请求：
- │    GET    /api/posts            ┐ 文章列表（不含正文，含 words 字数）
- │    GET    /api/post?id=xxx      │ 单篇文章（含正文，文章页按需拉取）
- │    GET    /api/admin/posts     │   后台读取（需鉴权）
- │    POST   /api/post             │
- │    DELETE /api/post?id=xxx      ├─ Pages Functions  ──►  Workers KV (BLOG_KV)
- │    GET    /api/timeline         │   (functions/api)      ├─ 键 posts    ：文章数组
- │    POST   /api/timeline         │                        └─ 键 timeline ：时间线数组
- │    PUT    /api/timeline         │
- │    DELETE /api/timeline?i=xxx   ┘
- └── 图床：
-      POST   /api/upload           ┐  上传（multipart 字段 file，或图片二进制，兼容 PicGo / ShareX）
-      DELETE /api/upload?key=xxx   ├─ Pages Functions  ──►  R2 存储桶 (IMG_R2)
-      GET    /api/images           │  (functions/api)       └─ 键 img/年/月/时间戳-随机串.ext
-      GET    /images/*             ┘  (functions/images)     从 R2 读图返回（隐藏 R2 原始域名，强缓存）
+ ├── 静态页面：index.html / style.css / script.js / admin.html  ← Cloudflare Pages
+ │
+ ├── 博客数据接口（functions/api/） ──► Workers KV (绑定名: BLOG_KV)
+ │    ├── GET    /api/posts             ├─ 键 posts    : 文章 JSON 数组
+ │    ├── POST   /api/post              └─ 键 timeline : 时间线 JSON 数组
+ │    ├── DELETE /api/post?id=xxx
+ │    ├── GET    /api/timeline
+ │    ├── POST   /api/timeline
+ │    ├── PUT    /api/timeline
+ │    └── DELETE /api/timeline?i=idx
+ │
+ └── 图床服务（可选，functions/api/ & functions/images/） ──► R2 Bucket (绑定名: IMG_R2)
+      ├── POST   /api/upload            ├─ 对象键: img/YYYY/MM/<timestamp>-<rand>.<ext>
+      ├── DELETE /api/upload?key=xxx    └─ 读写分离：通过本站 /images/* 或 IMG_CDN_URL 访问
+      ├── GET    /api/images
+      └── GET    /images/*              (带 ETag / 强缓存 / CSP 沙箱头)
 ```
 
-> Functions 的公共工具（CORS / JSON 响应 / 鉴权 / KV 读取）集中在 `functions/_lib.js`，各接口文件从这里引用。
-
-## 🖼️ 图床（R2）
-
-- **存储**：图片存 R2 桶（绑定变量名 `IMG_R2`），键形如 `img/2026/09/xxxx.jpg`（按月归档，不含原始文件名）。
-- **上传**：admin.html 图床卡片支持点击选择 / 拖拽 / Ctrl+V 粘贴（截图直接粘贴即可自动上传并插入正文）；第三方工具走 `/api/upload`，支持 multipart（字段 `file`）和原始二进制两种请求体，鉴权使用 `X-Admin-Token` 请求头或 `Authorization: Bearer` 请求头。不要把管理员令牌放进 URL 参数。
-- **访问**：默认经 `/images/<key>` 从 R2 读取（永久强缓存 + CSP 沙箱防 SVG 夹带脚本），自动隐藏 R2 原始域名；若想用自定义 CDN 域名，把环境变量 `IMG_CDN_URL` 设为 `https://img.你的域名`，上传返回的外链会直接指向它。
-- **单张上限 20MB**，支持 jpg / png / gif / webp / avif / bmp / ico。文件扩展名由实际 Content-Type 推导（不信任客户端文件名）；无法识别类型的 multipart 文件会被拒绝。(R2 使用需要银行卡可选择不使用R2)
-
-
-PicGo（自定义 Web 图床）：
-
-```
-API 地址   https://你的域名/api/upload
-请求方式   POST
-表单字段   file（文件字段）
-请求头     X-Admin-Token: 你的发布密码
-URL 后缀   data.url
-```
-
-ShareX（自定义上传器）：Method `POST`，URL `https://你的域名/api/upload`，Header `X-Admin-Token=密码`，Body 选 Form (Multipart)，文件字段名 `file`。
+---
 
 ## 📁 目录结构
 
-```
+```text
 .
-├── index.html          # 博客前端（单页应用）
-├── base.css            # 共享设计系统：M3 令牌 / reset / 按钮 / chip / 卡片（博客端与后台共用）
-├── style.css           # 博客端样式（依赖 base.css）
-├── script.js           # 前端逻辑：路由、渲染、搜索、主题等（顶部含内置演示文章）
-├── sanitize.js         # 正文 HTML 白名单净化器 + 共享 HTML 工具（window.BlogHTML）
-├── _headers            # 静态资源安全响应头（nosniff / CSP / /api/* 禁缓存）
-├── admin.html          # 发布后台页面结构
-├── admin.css           # 后台样式（依赖 base.css）
-├── admin.js            # 后台逻辑：发布 / 编辑 / 图床 / 时间线 / 备份
-├── avatar.jpg          # 头像 / favicon（根目录引用）
+├── index.html                                                # 博客前端单页入口
+├── style.css                                                 # Material Design 3 前端样式
+├── script.js                                                 # 前端路由、渲染、搜索、主题、互动与 KV 拉取逻辑
+├── admin.html                                                # 独立在线管理后台（发布 / 图床 / 时间线 / 备份）
+├── 1788099527648d80cbcbd6b06cbe7049e24d46d24d8a580a2.jpg     # 站点头像与 Favicon
 ├── functions/
-│   ├── _lib.js         # Functions 共享工具：CORS / RESP / authed / readList（不参与路由）
 │   ├── api/
-│   │   ├── posts.js    # GET    /api/posts     读取已公开文章（列表不含正文）
-│   │   ├── admin/
-│   │   │   └── posts.js # GET /api/admin/posts 后台读取全部文章（需鉴权）
-│   │   ├── post.js     # GET    /api/post?id=  单篇文章（含正文）
-│   │   │               # POST   /api/post      新建 / 覆盖更新（同 id）
-│   │   │               # DELETE /api/post?id=  删除文章
-│   │   ├── timeline.js # /api/timeline 的 GET / POST / PUT / DELETE
-│   │   ├── upload.js   # POST   /api/upload    上传图片到 R2
-│   │   │               # DELETE /api/upload?key= 删除图片
-│   │   └── images.js   # GET    /api/images    列出图床图片
+│   │   ├── posts.js                                          # GET /api/posts
+│   │   ├── post.js                                           # POST / DELETE /api/post
+│   │   ├── timeline.js                                       # GET / POST / PUT / DELETE /api/timeline
+│   │   ├── upload.js                                         # POST / DELETE /api/upload（上传/删除 R2 图片）
+│   │   └── images.js                                         # GET /api/images（R2 图片列表游标分页）
 │   └── images/
-│       └── [[path]].js # GET    /images/*      从 R2 读图返回（访问层）
+│       └── [[path]].js                                       # GET /images/*（从 R2 读取图片并返回）
+├── LICENSE                                                   # MIT 开源协议
+└── README.md                                                 # 项目说明文档
 ```
+
+---
 
 ## 🚀 部署到 Cloudflare Pages
 
-### 1. 创建 KV 命名空间与 R2 图床桶
+### 1. 创建存储资源
 
-Dashboard → Workers & Pages → KV → Create namespace，命名如 `BLOG_KV`。
-（命令行方式：`npx wrangler kv namespace create BLOG_KV`）
-
-图床再建一个 R2 桶：Dashboard → R2 → Create bucket，命名如 `blog-img`（首次需开通 R2，免费额度 10GB 存储，足够图床用）。
-（命令行方式：`npx wrangler r2 bucket create blog-img`）
+1. **Workers KV（必选）**  
+   在 Cloudflare Dashboard 进入 **Workers & Pages → KV → Create namespace**，创建命名空间（如 `BLOG_KV`）：
+   ```bash
+   npx wrangler kv namespace create BLOG_KV
+   ```
+2. **R2 存储桶（可选）**  
+   若需要使用内置图床，进入 **R2 → Create bucket** 创建桶（如 `blog-img`）：
+   ```bash
+   npx wrangler r2 bucket create blog-img
+   ```
+   > 提示：开通 R2 需要绑定支付方式（享有免费额度）。如果暂不需要图床，可跳过此步，文章与时间线功能不受影响，文章封面可通过外链 URL 或内置分类自动配图展示。
 
 ### 2. 创建 Pages 项目
 
-二选一：
+任选其一：
+- **Git 仓库关联部署**：在 Cloudflare Pages 中关联本仓库，**Build command** 留空，**Build output directory** 填 `/`（仓库根目录即为静态资源）。
+- **Wrangler CLI 直传**：
+  ```bash
+  npx wrangler pages deploy .
+  ```
 
-- **连接 Git 仓库**：Build command 留空，构建输出目录填 `/`（根目录就是全部静态资源）；
-- **命令行直传**：`npx wrangler pages deploy .`
+### 3. 配置绑定与环境变量
 
-### 3. 绑定 KV、R2 与设置密码
+在 Pages 项目的 **Settings → Bindings / Environment variables** 中配置（建议生产环境与预览环境均配置）：
 
-| 设置项 | 位置 | 值 |
-|---|---|---|
-| KV namespace binding | 项目 Settings → Bindings / Functions | 变量名 `BLOG_KV` → 选择第 1 步的命名空间 |
-| R2 bucket binding | 项目 Settings → Bindings / Functions | 变量名 `IMG_R2` → 选择第 1 步的 `blog-img` 桶 |
-| 环境变量 `ADMIN_TOKEN` | 项目 Settings → Environment variables | 你的发布密码（**生产与预览环境都设置**） |
-| 环境变量 `IMG_CDN_URL`（可选） | 项目 Settings → Environment variables | 绑定到 R2 桶的自定义域名，如 `https://img.你的域名`（不填则走本站 `/images/`） |
+| 类型 | 变量名 | 必填 | 说明 |
+|---|---|:---:|---|
+| KV namespace binding | `BLOG_KV` | ✅ | 绑定第 1 步创建的 KV 命名空间 |
+| R2 bucket binding | `IMG_R2` | 可选 | 绑定第 1 步创建的 R2 存储桶（启用图床时必填） |
+| Environment variable | `ADMIN_TOKEN` | ✅ | 后台管理与写接口鉴权密码（建议设为高强度随机串） |
+| Environment variable | `IMG_CDN_URL` | 可选 | 绑定到 R2 桶的自定义域名（如 `https://img.example.com`），不填则默认走本站 `/images/` |
 
-Functions 目录会被 Pages 自动识别，无需任何构建配置。
+`functions/` 目录会被 Cloudflare Pages 自动识别为边缘函数，无需额外构建脚本。
 
-### 4. 开始写作
+### 4. 本地开发与预览
 
-访问 `https://你的域名/admin.html`，填入发布密码即可发布文章；图床卡片可直接传图，PicGo / ShareX 对接见上文「图床（R2）」。
+使用 Wrangler 在本地同时模拟 Pages 静态资源、Functions、KV 与 R2：
 
+```bash
+npx wrangler pages dev . --kv BLOG_KV --r2 IMG_R2 --binding ADMIN_TOKEN=your-local-password
+```
 
+也可以直接双击打开 `index.html`（`file://` 协议），前端会自动跳过接口请求并展示 `script.js` 中的内置演示文章。
 
-## 📝 文章数据结构（表示方法之一）
+---
 
-所有文章以 JSON 数组（紧凑格式）存于 KV 的 `posts` 键中，按 `date` 倒序排列。单篇文章的字段如下：
+## 🛠️ 后台使用指南（`admin.html`）
+
+部署后访问 `https://你的域名/admin.html`（页面已设置 `noindex`，且源码不含任何密码）：
+
+1. **连接设置**：在 `http(s)://` 下打开时，`API 地址` 会自动填入当前站点 `origin`，并在页面加载时自动尝试拉取云端文章、时间线与图床图片；输入 `ADMIN_TOKEN` 后可点击“测试连接”。开启“记住密码”会将密钥保存在当前浏览器的 `localStorage` 中。
+2. **发布与更新文章**：
+   - `文章 ID`、`标题`、`正文（HTML）` 为后台表单必填项；
+   - 使用已有 `id` 发布即为**覆盖更新**；点击右侧“云端文章”列表的编辑按钮即可一键载入表单修改；
+   - 支持点击工具栏快捷包裹选中文本、开关“预览”、快捷键 `Ctrl+Enter`（macOS 为 `Cmd+Enter`）快速发布。
+3. **封面设置**：可在“封面图片”栏填写外链 URL、点“上传”直接传图并填入、点“图库”从右侧已上传网格中点选一张，或点“恢复默认”清空自定义封面。
+4. **R2 图床操作**：
+   - 支持点击上传框、拖拽图片文件（可多选）或页面任意位置 `Ctrl+V` 粘贴剪贴板截图；若粘贴时焦点在正文输入框内，会自动插入 `<figure>` HTML；
+   - 悬停图片卡片可进行：复制链接、复制 Markdown、插入正文、删除操作；图片超过 1000 张时底部显示“加载更多”分页按钮。
+5. **时间线与备份**：右侧“时间线”卡片支持追加、行内修改与删除；“备份”卡片支持导出全部文章与时间线的 JSON 文件。
+
+### 第三方图床工具对接（PicGo / ShareX）
+
+- **PicGo（自定义 Web 图床）**：
+  - API 地址：`https://你的域名/api/upload`
+  - 请求方式：`POST`
+  - 表单字段：`file`
+  - 请求头：`X-Admin-Token: 你的ADMIN_TOKEN`
+  - JSON 路径：`url`（注：接口响应根对象为 `{"ok": true, "url": "...", "key": "...", "size": ..., "contentType": "..."}`；`admin.html` 内折叠提示写为 `data.url`，请以实际所用 PicGo 插件的响应解析规则为准）
+- **ShareX（自定义上传器）**：
+  - Method：`POST`
+  - URL：`https://你的域名/api/upload`
+  - Headers：`X-Admin-Token` = `你的ADMIN_TOKEN`
+  - Body：`Form data (multipart/form-data)`，文件字段名 `file`（接口也支持直接以 `image/*` 发送原始图片二进制，可选 `?filename=` 参数保留扩展名）
+
+---
+
+## 📝 数据结构与写作语法
+
+### 1. 文章数据结构（KV 键：`posts`）
+
+所有文章以 JSON 数组保存在 `BLOG_KV` 的 `posts` 键中，每次写入按 `date` 字段倒序排列：
 
 ```json
 {
@@ -140,191 +175,98 @@ Functions 目录会被 Pages 自动识别，无需任何构建配置。
   "content": "<h2>你好</h2><p>正文是一段 HTML。</p>",
   "heat": 51,
   "featured": true,
+  "seed": "kvblog",
   "cover": "https://example.com/my-cover.jpg"
 }
 ```
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|:---:|---|
-| `id` | string | ✅ | 英文 ID，用作网址 `#/post/:id`；**同 id 再次发布 = 覆盖更新** |
-| `title` | string | ✅ | 标题 |
-| `content` | string | ✅ | 正文 **HTML 字符串**，写法见下一节 |
-| `date` | string | ✅ | `YYYY-MM-DD`，排序与归档的依据 |
+| `id` | string | ✅ | 文章唯一标识，对应路由 `#/post/:id`；同 `id` 再次发布覆盖原文章 |
+| `title` | string | ✅ | 文章标题 |
+| `date` | string | ✅ | 发布日期（`YYYY-MM-DD`），用于排序、归档与统计；后台表单默认填入当天 |
+| `content` | string | 后台必填 | 正文 HTML 字符串（`admin.html` 提交前校验非空；后端 `/api/post` 仅校验 `id`/`title`/`date`） |
 | `category` | string |  | 分类，内置 `前端` / `生活` / `game` |
-| `excerpt` | string |  | 摘要；**留空自动截取正文纯文本前 60 字** |
-| `tags` | string[] |  | 标签数组（后台用逗号分隔输入）；空则自动为 `["未分类"]` |
-| `heat` | number |  | 热度，侧栏"热门文章"排序用，默认 20；喜欢数基数 = heat ÷ 5 |
-| `featured` | boolean |  | `true` 时置顶为首页大卡片 |
-| `cover` | string |  | 自定义封面图 URL（后台“封面图片”输入框设置：可上传到 R2 图床或填任意外链；留空使用默认图片），用于首页文章卡片与置顶大卡片 |
-| `publishAt` | string |  | 可选 ISO 日期时间；未来时间前对访客隐藏，到时自动公开 |
-| `words` | number |  | 只读：正文纯文本字数。`GET /api/posts` 列表不返回正文 `content`（省流量），但会附带本字段；列表卡片与总字数统计都用它 |
+| `excerpt` | string |  | 列表摘要；后台留空时自动去除 HTML 标签与空白后截取前 60 字 |
+| `tags` | string[] |  | 标签数组；后台留空时默认为 `["未分类"]` |
+| `heat` | number |  | 热度值（后台默认 `20`），用于侧栏“热门文章 Top 4”排序；文章页基础喜欢数为 `Math.max(8, Math.round((heat || 40) / 5))` |
+| `featured` | boolean |  | 为 `true` 时优先作为首页置顶大卡片展示 |
+| `seed` | string |  | 默认封面锁定种子，留空则取 `id` |
+| `cover` | string |  | 自定义封面图 URL；仅在首页置顶大卡片与文章列表卡片显示，详情页不展示封面 |
 
-**正文加载方式**：文章列表（首页卡片 / 归档 / 搜索）只拿摘要字段；打开文章页时前端再请求 `GET /api/post?id=` 获取完整正文并缓存，文章多以后也不会一次性传输全部 HTML。
+> **自动封面回落规则**：当 `cover` 为空时，前端会按分类关键词从 `loremflickr.com` 生成固定封面（`前端` → `computer,keyboard`，`生活` → `city,nature`，`game` → `game,military`，其他分类 → `landscape`），并使用 `seed` 计算哈希锁定图片。
 
-**封面规则**：未指定 `cover` 时使用默认图片；指定了 `cover`（如自建 R2 图床外链 `/images/img/…`）则直接使用它。封面只出现在首页列表卡片与置顶大卡片上，文章详情页不显示封面。
+### 2. 时间线数据结构（KV 键：`timeline`）
 
-## ✍️ 正文 HTML 表示方法（写作语法）
-
-`content` 就是一段 HTML。后台编辑器上方的"插入"按钮可以快速包裹选中文字；全部支持的写法如下。
-
-### 1. 标题（自动进目录）
-
-```html
-<h2>二级标题</h2>
-<h3>三级标题</h3>
-```
-
-`h2` / `h3` 会被自动收集进文章右侧的"目录"，支持点击跳转与滚动高亮。
-
-### 2. 段落与加粗
-
-```html
-<p>这是一个普通段落。</p>
-<p>这句话里有一个<strong>加粗的重点</strong>。</p>
-```
-
-### 3. 行内代码
-
-```html
-<p>在终端执行 <code>npm install</code> 即可。</p>
-```
-
-### 4. 代码块（免转义，任意语言）
-
-```html
-<pre data-lang="js"><code>const ok = 1 < 2 && 3 > 2;
-console.log(ok);</code></pre>
-```
-
-- `data-lang` 会显示在代码卡片左上角，缺省为 `text`（注意用双引号书写，单引号取不到语言标记）；
-- **任何语言的 `<`、`>`、`&`、引号直接原样粘贴即可**，前端会统一按纯文本渲染，不需要写成 `&lt;`；
-- 渲染后自动套上带"复制"按钮的代码卡片。
-
-> 除上列写法外，净化器还放行这些标签：`h1`、`b`、`i`、`s`、`del`、`u`、`small`、`sub`、`sup`、`em`、`br`、`hr`、`span`、`table`（含 `thead/tbody/tfoot/tr/th/td/col/colgroup`）。其余标签一律剥除：`script/style/iframe/svg/math` 等连内容一起删除，未列出的标签只去掉标签本身、保留内部文字。
-
-### 5. 引用
-
-```html
-<blockquote>这是一段引用的文字。</blockquote>
-```
-
-### 6. 无序列表
-
-```html
-<ul>
-  <li>条目一</li>
-  <li>条目二</li>
-</ul>
-```
-
-### 7. 图片（带说明的 figure）
-
-```html
-<figure>
-  <img src="https://example.com/pic.jpg" alt="图片说明" loading="lazy">
-  <figcaption>图片下方的说明文字</figcaption>
-</figure>
-```
-
-### 8. 链接
-
-```html
-<a href="https://example.com" target="_blank" rel="noopener">链接文字</a>
-```
-
-### 完整示例
-
-一篇可以直接粘进后台"正文"框的文章：
-
-```html
-<h2>为什么选 Workers KV</h2>
-<p>因为<strong>免费</strong>，而且离用户近。</p>
-<p>创建命名空间只要一行命令：</p>
-<pre data-lang="bash"><code>npx wrangler kv namespace create BLOG_KV</code></pre>
-<blockquote>免费额度：每天 10 万次读、1000 次写。</blockquote>
-<ul>
-  <li>无服务器，没有冷启动负担</li>
-  <li>数据缓存在全球边缘节点</li>
-</ul>
-<figure>
-  <img src="https://loremflickr.com/900/600/landscape?lock=1" alt="配图" loading="lazy">
-  <figcaption>一张风景配图</figcaption>
-</figure>
-```
-
-### 字数与阅读时长的统计规则
-
-- 字数 = 正文去除全部标签与空白后的字符数；
-- 阅读时长 ≈ 字数 ÷ 400 字/分钟（最少 1 分钟）；
-- 摘要留空时，自动取正文纯文本前 60 字。
-
-## 🕰️ 时间线数据结构
-
-存于 KV 的 `timeline` 键，JSON 数组，显示在"关于"页：
+以 JSON 数组保存在 `BLOG_KV` 的 `timeline` 键中，后端新增或修改时自动按 `date` 倒序排列：
 
 ```json
 [
-  { "date": "2026-08-16", "text": "建站" },
-  { "date": "2026-09-10", "text": "第一次用 curl 发文" }
+  { "date": "2026-09-10", "text": "第一次用 KV 发文" },
+  { "date": "2026-08-16", "text": "建站" }
 ]
 ```
 
-## 🔌 API 参考
+### 3. 正文 HTML 写作语法
 
-所有接口返回 JSON，且开启 CORS（`Access-Control-Allow-Origin: *`）。写操作需要请求头 `X-Admin-Token`，值必须与服务端环境变量 `ADMIN_TOKEN` 一致。
+正文支持标准 HTML 标签，前端对其中的结构做以下增强处理：
 
-| 方法 | 路径 | 鉴权 | 说明 |
-|---|---|:---:|---|
-| GET | `/api/posts` | 无 | 返回已公开文章列表（**不含正文**，含 `words` 字数）；未到发布时间的文章会隐藏，响应头 `X-Next-Publish-At` 提示下次公开时间 |
-| GET | `/api/post?id=xxx` | 无 | 返回单篇文章（**含正文**），文章页按需加载用；定时未到的文章对未鉴权请求返回 404 |
-| GET | `/api/admin/posts` | ✅ | 后台读取全部文章含正文（包括定时发布文章） |
-| POST | `/api/post` | ✅ | 新建文章；body 中带已有 `id` 则覆盖更新。服务端校验：`id` 需 1-64 位且不含空格 `/` `#`，`title/date/content` 非空，`tags` 为字符串数组、`heat` 为数字、`featured` 为布尔，其余字段不写入 |
-| POST | `/api/backup` | ✅ | 校验备份后完整替换文章与时间线 |
-| DELETE | `/api/post?id=xxx` | ✅ | 删除指定文章 |
-| GET | `/api/timeline` | 无 | 返回时间线数组 |
-| POST | `/api/timeline` | ✅ | 追加一条，body：`{"date":"…","text":"…"}` |
-| PUT | `/api/timeline` | ✅ | 修改第 i 条，body：`{"i":0,"date":"…","text":"…"}` |
-| DELETE | `/api/timeline?i=2` | ✅ | 按索引删除一条 |
-| POST | `/api/upload` | ✅ | 上传图片到 R2：multipart 字段 `file`，或直接发图片二进制（ShareX）；返回 `{url, key, size}` |
-| DELETE | `/api/upload?key=img/…` | ✅ | 删除指定图片 |
-| GET | `/api/images` | ✅ | 列出图床图片（游标分页：单页最多 1000 条，带 `?cursor=` 翻页，返回 `{images, truncated, cursor}`） |
-| GET | `/images/<key>` | 无 | 读取图片（访问层，强缓存；此路径公开，等于图片外链） |
+- **自动目录（TOC）**：`<h2>...</h2>` 与 `<h3>...</h3>` 会自动提取生成文章右侧导航目录。
+- **代码块（免手动转义）**：
+  ```html
+  <pre data-lang="js"><code>const ok = 1 < 2 && 3 > 2;
+  console.log(ok);</code></pre>
+  ```
+  - 前端与后台预览都会将 `<pre><code>` 内部按纯文本重新转义渲染，无需手动将 `<`、`>`、`&` 写成 HTML 实体；
+  - `data-lang` 显示在代码卡片左上角（省略时默认显示 `text`），并自动附带一键复制按钮。
+- **常用排版标签**：`<p>`、`<strong>`、`<code>`、`<blockquote>`、`<ul><li>...</li></ul>`、`<figure><img src="..." alt="..." loading="lazy"><figcaption>...</figcaption></figure>`、`<a href="..." target="_blank" rel="noopener">...</a>`。
+- **统计规则**：字数为正文剥离 HTML 标签与空白字符后的长度；阅读时长按每分钟 400 字四舍五入计算（最少 1 分钟）。
 
-错误码：`401` 密码错误、`400` 缺字段或非法 JSON（含非法文章 ID、非法 `?i=` 参数）、`404` 文章/条目不存在、`500` 写路径检测到 KV 数据损坏（拒绝写入以防覆盖丢数据，请到 KV 面板修复对应键）。所有写接口在 KV 键损坏时会拒绝写入而不是用空数据覆盖。
+---
 
-## 🛠️ 发布后台 admin.html 使用指南
+## 🔌 API 接口参考
 
-- **连接**：API 地址默认自动填当前站点，也可手动改成其它地址（会记住，下次优先使用）；填入 `ADMIN_TOKEN` 后点"测试连接"。可勾选"记住密码"（只存在本浏览器 localStorage，页面上不含任何密码，可放心公开部署）。
-- **发布**：文章 ID、标题、正文三项必填；同 ID 发布即覆盖更新；`Ctrl+Enter` 快速发布；支持实时预览与字数统计。
-- **草稿 / 定时发布**：草稿保存在当前浏览器，编辑时会自动保存，也可手动保存、载入和删除；点击本地草稿整行或铅笔按钮即可载入，当前编辑的草稿会标记“编辑中”。发布成功后，正在编辑的本地草稿会自动移除。填写未来发布时间后发布会先保存到 KV，到点后访客接口自动公开文章，已打开的博客页也会在到点时刷新。后台文章列表需要 ADMIN_TOKEN 才能读取待发布内容。
-- **封面**：表单“封面图片”处可填 URL、点“上传”传到图床自动填入、点“图库”从已上传图片点选；点“恢复默认”即删除自定义封面（回落 loremflickr 自动生成）。
-- **编辑**：右侧"云端文章"列表点击文章整行或 ✏️ 载入到表单 → 修改 → 再点"发布文章"；当前编辑的文章会标记“编辑中”。本地草稿与云端文章均可通过点击整行或铅笔按钮载入，列表行也支持键盘 Enter / 空格操作。
-- **删除**：右侧列表点 🗑️，需确认。
-- **时间线**：右侧卡片内追加 / 编辑 / 删除，编辑时"追加"按钮会变成"保存修改"。
-- **备份**：导出全部文章 + 时间线为 JSON；可导入备份并完整替换云端数据。恢复前会校验文件并要求确认，备份中缺少的云端条目会被删除。
+所有接口返回 JSON（`/images/*` 返回图片流），均已开启 CORS（`Access-Control-Allow-Origin: *`）。
 
-## 🎨 自定义
+| 方法 | 路径 | 鉴权方式 | 说明 |
+|---|---|---|---|
+| `GET` | `/api/posts` | 无 | 读取 KV `posts` 数组（空时返回 `[]`） |
+| `POST` | `/api/post` | `X-Admin-Token` | 新建或按 `id` 覆盖更新文章，返回 `{ ok, action, total }` |
+| `DELETE` | `/api/post?id=xxx` | `X-Admin-Token` | 删除指定 `id` 文章，返回 `{ ok, total }`（不存在返回 `404`） |
+| `GET` | `/api/timeline` | 无 | 读取 KV `timeline` 数组 |
+| `POST` | `/api/timeline` | `X-Admin-Token` | 追加时间线 `{ date, text }`，返回 `{ ok, total }` |
+| `PUT` | `/api/timeline` | `X-Admin-Token` | 按索引更新 `{ i, date, text }`，返回 `{ ok, total }` |
+| `DELETE` | `/api/timeline?i=0` | `X-Admin-Token` | 按索引删除条目，返回 `{ ok, total }` |
+| `POST` | `/api/upload` | `X-Admin-Token` / `Bearer` / `?token=` | 上传图片到 R2，支持 `multipart/form-data`（优先取 `file` 字段）或 `image/*` 原始二进制（可选 `?filename=`）；单张上限 20MB，支持 `jpg/png/gif/webp/avif/bmp/ico`，返回 `{ ok, url, key, size, contentType }` |
+| `DELETE` | `/api/upload?key=img/...` | `X-Admin-Token` / `Bearer` / `?token=` | 删除 R2 中指定图片（`key` 须以 `img/` 开头），返回 `{ ok: true }` |
+| `GET` | `/api/images` | `X-Admin-Token` | 列出 R2 中 `img/` 前缀的图片，支持 `?cursor=` 分页（单页最多 1000 条），按创建时间键倒序返回 `{ images, truncated, cursor }` |
+| `GET` | `/images/<key>` | 无 | 公开访问层，从 R2 读取图片并响应 `Cache-Control: public, max-age=31536000, immutable`、`ETag`（支持 `304`）、`X-Content-Type-Options: nosniff` 与 `Content-Security-Policy` 沙箱头 |
 
-| 想改什么 | 改哪里 |
+---
+
+## 🎨 个性化自定义
+
+| 自定义项 | 修改位置 |
 |---|---|
-| 站点标题 | `index.html` 的 `<title>` / `<meta>`，以及 `script.js` 顶部 `SITE_TITLE` |
-| 建站日期（关于页"建站天数"） | `script.js` 的 `SITE_START` |
-| 分类下拉选项 | `admin.js` 顶部的 `CATS` 数组（下拉框自动填充） |
-| 分类图标 / 封面关键词 | `script.js` 的 `CATEGORY_ICON` 和 `CAT_IMG` |
-| 离线兜底演示文章 | `script.js` 顶部内置 `POSTS` 数组 |
-| 头像 / favicon | 替换根目录 `avatar.jpg`（文件名已统一，直接覆盖即可） |
-| 主题色 / 圆角 / 阴影 | `base.css` 顶部的 M3 设计令牌（博客端与后台同时生效） |
-| 关于页文案、社交链接 | `index.html` 的 `view-about` 区块 |
+| 站点标题与元信息 | `index.html` 的 `<title>`、`<meta name="description">`、`.brand-name`、`.site-footer`，以及 `script.js` 顶部的 `SITE_TITLE` |
+| 跨站 API 基地址 | `script.js` 顶部的 `API_BASE`（前后端同域留空即可） |
+| 建站日期 | `script.js` 顶部的 `SITE_START`（计算“建站天数”），以及 `index.html` 中的对应文案 |
+| 首页 Hero 与关于页内容 | `index.html` 的 `.hero`、`.home-aside` 与 `#view-about` 区块 |
+| 分类选项与图标/封面词 | `admin.html` 的 `<select id="pCat">` 与校验列表（第 570 行），同步更新 `script.js` 的 `CATEGORY_ICON` 与 `CAT_IMG` |
+| 主题色系与字体 | `style.css` 与 `admin.html` 顶部的 `:root` / `[data-theme="dark"]` CSS 变量 |
+| 头像与 Favicon | 替换根目录 `.jpg` 图片，并同步更新 `index.html` 与 `admin.html` 中的引用路径 |
+| 离线兜底演示文章 | `script.js` 顶部的 `POSTS` 数组 |
+
+---
 
 ## 🔒 安全说明
 
-- 发布密码只在**运行时**由使用者输入（或存于本浏览器），`admin.html` 本身不含密码，可公开部署；
-- 所有写操作（POST/PUT/DELETE）都要求请求头 `X-Admin-Token`（或 `Authorization: Bearer`）与服务端环境变量 `ADMIN_TOKEN` 一致，前端代码接触不到该变量；比较基于 SHA-256 摘要，避免时序侧信道；
-- 写路径在 KV 数据损坏时会返回 500 拒绝写入，防止用空数组覆盖真实文章；公开读路径降级为空列表并记录错误，站点仍可打开；
-- 静态资源通过根目录 `_headers` 下发 `nosniff`、`X-Frame-Options`、CSP 等安全响应头；
-- 读接口公开且 CORS 全开，若不希望文章数据被任意第三方站点读取，可收紧 `functions/_lib.js` 顶部的 `CORS` 常量。
+- `admin.html` 本身不包含任何硬编码密码，可安全托管在公开的 Cloudflare Pages 站点；开启“记住密码”时密钥仅保存在使用者本地浏览器的 `localStorage`。
+- 所有数据写入与管理接口均在 Cloudflare Pages Functions 服务端校验 `env.ADMIN_TOKEN`，前端无法读取环境变量。
+- `GET /api/posts` 与 `GET /api/timeline` 默认允许跨域读取（`Access-Control-Allow-Origin: *`）；如需限制第三方站点调用，可修改 `functions/api/*.js` 顶部的 `CORS` 配置。
 
-### ⚠️ 数据一致性边界（务必了解）
+---
 
-- **KV 是最终一致存储**：写入在 Cloudflare 各边缘节点间传播需要时间（最长约 1 分钟）。两个浏览器/标签页**并发**发布会「读全量 → 各自改 → 写回」，后写的一方会静默覆盖先写的改动。本项目定位单人博客，请**单人使用**；发布前先点「刷新」，并**定期导出备份**。
-- **KV 单键上限 25MB**：全部文章存在一个 `posts` 键里。按纯文字估算约可容纳上百万字，但长文配大段 HTML（尤其正文直传 base64 图片）时请留意；列表接口每次也是全量读取该键，文章非常多时会变慢。接近上限时用「导出备份」确认体积。
+## 📄 开源协议
+
+本项目基于 [MIT License](LICENSE) 开源。
