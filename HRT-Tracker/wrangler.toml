@@ -26,6 +26,7 @@ head_sampling_rate = 1
 # operator explicitly opts into a trusted proxy header.
 [vars]
 TRUSTED_IP_SOURCE = "cf"
+PUBLIC_APP_ORIGIN = "https://roa-team.ccwu.cc"
 
 # Required secrets (set via `wrangler secret put <NAME>`):
 #   JWT_SECRET      — random string ≥ 32 chars, used to sign auth tokens

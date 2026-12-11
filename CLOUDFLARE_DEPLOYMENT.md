@@ -5,8 +5,8 @@
 ## 部署结构
 
 - 博客 Pages：仓库根目录，沿用现有 Pages Functions、BLOG_KV 和可选 IMG_R2 绑定。
-- HRT Tracker Worker：同一 Git 仓库中的独立 Workers Builds 项目，Root directory 设为 HRT-Tracker。建议使用自己的子域名，例如 hrt.example.com。
-- 首页工具卡当前链接到上游公开实例 https://hrt.mahiro.uk。部署自己的 Worker 后，把根目录 index.html 的工具卡链接改为你的 Worker 域名，并重新部署 Pages。
+- HRT Tracker Worker：同一 Git 仓库中的独立 Workers Builds 项目，Root directory 设为 HRT-Tracker。该部署使用自定义域名 https://roa-team.ccwu.cc。
+- 首页工具卡链接到本站部署的 HRT Tracker：https://roa-team.ccwu.cc。
 
 ### 博客 Pages 设置
 
@@ -38,7 +38,7 @@ npm run build
 npx wrangler deploy
 ~~~~
 
-部署后先检查 Wrangler 输出的 workers.dev 地址，确认页面和 /api 可访问。之后在 Cloudflare Dashboard → Workers & Pages → 该 Worker → Settings → Domains & Routes 添加自己的子域名。使用自定义域名时，建议在 Worker 的 Variables and Secrets 设置 PUBLIC_APP_ORIGIN=https://hrt.example.com，以便分享链接和通行密钥使用正确来源。
+部署后先检查 Wrangler 输出的 workers.dev 地址，确认页面和 /api 可访问。然后在 Cloudflare Dashboard → Workers & Pages → 该 Worker → Settings → Domains & Routes 添加自定义域名 roa-team.ccwu.cc。HRT-Tracker/wrangler.toml 已将 PUBLIC_APP_ORIGIN 配置为 https://roa-team.ccwu.cc，用于分享链接和通行密钥；若在 Dashboard 中单独管理变量，请保持该值一致。
 
 首次部署后设置登录签名密钥 JWT_SECRET。PowerShell 可以生成 48 字节随机值并交给 Wrangler：
 
