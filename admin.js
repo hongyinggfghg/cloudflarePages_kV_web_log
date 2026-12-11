@@ -169,7 +169,6 @@
       tags: $('#pTags').value.split(/[,，]/).map(s => s.trim()).filter(Boolean),
       heat: +$('#pHeat').value || 20,
       featured: $('#featured').checked,
-      seed: $('#pSeed').value.trim(),
       content: contentEl.value,
       publishAtLocal: $('#pPublishAt').value,
       cover: $('#pCover').value.trim()
@@ -265,7 +264,6 @@
     $('#pExcerpt').value = p.excerpt || '';
     $('#pTags').value = (p.tags || []).join(', ');
     $('#pHeat').value = p.heat != null ? p.heat : 20;
-    $('#pSeed').value = p.seed || '';
     $('#pCover').value = p.cover || '';
     updateCoverPreview();
     $('#featured').checked = !!p.featured;
@@ -280,7 +278,7 @@
   }
   function clearForm() {
     clearTimeout(draftSaveTimer);
-    ['pId', 'pTitle', 'pExcerpt', 'pTags', 'pSeed', 'pCover'].forEach(id => $('#' + id).value = '');
+    ['pId', 'pTitle', 'pExcerpt', 'pTags', 'pCover'].forEach(id => $('#' + id).value = '');
     updateCoverPreview();
     $('#pCat').value = CATS[0];
     $('#pDate').value = today();
@@ -331,8 +329,7 @@
       excerpt: $('#pExcerpt').value.trim() || autoExcerpt,
       tags: tags.length ? tags : ['未分类'],
       heat: +$('#pHeat').value || 20,
-      featured: $('#featured').checked,
-      seed: $('#pSeed').value.trim() || id
+      featured: $('#featured').checked
     };
     const publishAtValue = $('#pPublishAt').value;
     if (publishAtValue) {

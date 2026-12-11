@@ -140,7 +140,6 @@ Functions 目录会被 Pages 自动识别，无需任何构建配置。
   "content": "<h2>你好</h2><p>正文是一段 HTML。</p>",
   "heat": 51,
   "featured": true,
-  "seed": "kvblog",
   "cover": "https://example.com/my-cover.jpg"
 }
 ```
@@ -156,14 +155,13 @@ Functions 目录会被 Pages 自动识别，无需任何构建配置。
 | `tags` | string[] |  | 标签数组（后台用逗号分隔输入）；空则自动为 `["未分类"]` |
 | `heat` | number |  | 热度，侧栏"热门文章"排序用，默认 20；喜欢数基数 = heat ÷ 5 |
 | `featured` | boolean |  | `true` 时置顶为首页大卡片 |
-| `seed` | string |  | 封面种子，同一 seed 生成的封面固定不变；留空用 `id` |
-| `cover` | string |  | 自定义封面图 URL（后台“封面图片”输入框设置：可上传到 R2 图床或填任意外链；留空按分类自动生成），用于首页文章卡片与置顶大卡片 |
+| `cover` | string |  | 自定义封面图 URL（后台“封面图片”输入框设置：可上传到 R2 图床或填任意外链；留空使用默认图片），用于首页文章卡片与置顶大卡片 |
 | `publishAt` | string |  | 可选 ISO 日期时间；未来时间前对访客隐藏，到时自动公开 |
 | `words` | number |  | 只读：正文纯文本字数。`GET /api/posts` 列表不返回正文 `content`（省流量），但会附带本字段；列表卡片与总字数统计都用它 |
 
 **正文加载方式**：文章列表（首页卡片 / 归档 / 搜索）只拿摘要字段；打开文章页时前端再请求 `GET /api/post?id=` 获取完整正文并缓存，文章多以后也不会一次性传输全部 HTML。
 
-**封面规则**：未指定 `cover` 时，按分类关键词自动取图（`前端`→computer,keyboard；`生活`→city,nature；`game`→game,military），来自 loremflickr.com，用 `seed` 保证同一篇文章每次封面相同；指定了 `cover`（如自建 R2 图床外链 `/images/img/…`）则直接使用它。封面只出现在首页列表卡片与置顶大卡片上，文章详情页不显示封面。
+**封面规则**：未指定 `cover` 时使用默认图片；指定了 `cover`（如自建 R2 图床外链 `/images/img/…`）则直接使用它。封面只出现在首页列表卡片与置顶大卡片上，文章详情页不显示封面。
 
 ## ✍️ 正文 HTML 表示方法（写作语法）
 

@@ -17,7 +17,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 // 字段白名单：只把这些字段写进 KV，其余一律丢弃
-const POST_FIELDS = ['id', 'title', 'content', 'date', 'category', 'excerpt', 'tags', 'heat', 'featured', 'seed', 'cover', 'publishAt'];
+const POST_FIELDS = ['id', 'title', 'content', 'date', 'category', 'excerpt', 'tags', 'heat', 'featured', 'cover', 'publishAt'];
 // id 用作 hash 路由 #/post/:id 的一部分，禁止空白、/ 与 #；限长 64
 const ID_RE = /^[^\s/#]{1,64}$/;
 

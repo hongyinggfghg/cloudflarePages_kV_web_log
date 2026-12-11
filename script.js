@@ -12,7 +12,7 @@
         {
             id: 'Error_KV', title: 'Error_KV',
             excerpt: 'Error_KV 未能正确获得 BLOG_KV',
-            category: '前端', tags: ['Workers', 'KV', '前端'], date: '2026-08-20', seed: 'kvblog', heat: 51, featured: true,
+            category: '前端', tags: ['Workers', 'KV', '前端'], date: '2026-08-20', heat: 51, featured: true,
             content: `<h1>hello</h1>`
         }
     ];
