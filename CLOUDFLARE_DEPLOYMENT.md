@@ -68,10 +68,10 @@ npm run wrangler:migrate:remote
 | `TRUSTED_IP_SOURCE` | Variable | `cf` |
 | `JWT_SECRET` | Secret | 至少 32 字符的随机密钥 |
 
-PowerShell 可生成 48 字节的 JWT 密钥：
+PowerShell 可生成 32 字节的 JWT 密钥：
 
 ~~~~powershell
-$jwtSecretValue = node -e "process.stdout.write(require('node:crypto').randomBytes(48).toString('base64'))"
+$jwtSecretValue = node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('base64'))"
 $jwtSecretValue
 ~~~~
 
