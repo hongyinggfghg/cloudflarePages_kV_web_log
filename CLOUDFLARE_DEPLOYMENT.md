@@ -16,7 +16,17 @@
 
 构建会把博客的静态文件与 Tracker 的 Vite 输出组装到 `pages-output/`；该目录是构建产物，已加入 `.gitignore`。Cloudflare Pages 从仓库根目录发现 `functions/`，所以不要把 Pages Root directory 改为 `HRT-Tracker`。Tracker 的客户端、PWA、深链接和 API 客户端均使用 `/hrt/` 前缀。
 
+Cloudflare Pages 的 Build command 必须完整填写为 `npm --prefix HRT-Tracker ci && npm --prefix HRT-Tracker run pages:build`。如果部署日志显示 `No build command specified. Skipping build step.`，说明 Pages 未运行依赖安装和构建，随后 Functions 打包会因找不到 `jose`、`bcryptjs` 等 Tracker 依赖而失败。保存设置后重新部署。
+
 在 Pages 项目的 **Settings → Functions** 中，设置兼容日期为 `2025-12-04` 或更新日期，并启用 `nodejs_compat`。
+在 Cloudflare 控制台里这样设置：
+1. 打开 Workers & Pages，选择博客对应的 Pages 项目。
+2. 进入 Settings → Runtime
+3. 在 Production 环境设置：
+   - Compatibility date：2025-12-04
+   - Compatibility flags：添加 nodejs_compat
+4. 对 Preview 环境也设置相同值，然后保存。
+5. 重新部署 Pages；兼容性设置会在新部署中生效。
 
 ## 创建 Tracker 数据资源
 
