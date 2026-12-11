@@ -305,6 +305,21 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
 .arch-item h3 { flex: 1; font-size: .95rem; font-weight: 500; min-width: 0; }
 .arch-item:hover h3 { color: var(--md-primary); }
 
+/* ---------------- 工具页 ---------------- */
+.tool-section { margin-top: 40px; }
+.tool-section-title { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 1.1rem; font-weight: 600; }
+.tool-section-title .msr { color: var(--md-primary); font-size: 22px; }
+.tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.tool-card { display: flex; align-items: flex-start; gap: 16px; min-width: 0; padding: 22px; transition: background-color .25s, transform .25s; }
+.tool-card:hover { background: var(--md-surface-container); transform: translateY(-2px); }
+.tool-icon { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 14px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.tool-icon .msr { font-size: 23px; }
+.tool-card-content { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 5px; }
+.tool-card-content strong { font-size: .95rem; font-weight: 600; }
+.tool-card-content > span { color: var(--md-on-surface-variant); font-size: .82rem; line-height: 1.55; }
+.tool-card-content small { margin-top: 4px; color: var(--md-primary); font-size: .72rem; overflow-wrap: anywhere; }
+.tool-arrow { flex: none; color: var(--md-on-surface-variant); font-size: 18px; }
+
 /* ---------------- 关于页 ---------------- */
 .about-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
 .about-intro { grid-column: 1 / -1; display: flex; gap: 32px; padding: 36px; align-items: center; }
@@ -394,6 +409,7 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
   .home-aside { position: static; grid-template-columns: repeat(2, 1fr); display: grid; }
   .post-layout { grid-template-columns: 1fr; }
   .post-aside { display: none; }
+  .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 767px) {
   .shell { padding: 88px 16px 130px; }
@@ -414,6 +430,9 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
   .about-grid { grid-template-columns: 1fr; }
   .about-intro { flex-direction: column; text-align: center; align-items: center; }
   .about-intro-text .aside-social { justify-content: center; }
+  .tool-section { margin-top: 32px; }
+  .tool-grid { grid-template-columns: 1fr; gap: 12px; }
+  .tool-card { padding: 18px; }
   .fab { right: 16px; bottom: 104px; }
   .snackbar { bottom: 104px; }
 }

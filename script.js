@@ -94,7 +94,7 @@
     let pendingPostId = null;
     const likes = loadJSON('hy-likes', {});
     const marks = loadJSON('hy-marks', {});
-    const viewIds = { home: 'view-home', archive: 'view-archive', about: 'view-about', post: 'view-post' };
+    const viewIds = { home: 'view-home', archive: 'view-archive', tools: 'view-tools', about: 'view-about', post: 'view-post' };
 
     
     let snackTimer;
@@ -455,6 +455,7 @@
         let post = null;
 
         if (seg === 'archive') name = 'archive';
+        else if (seg === 'tools') name = 'tools';
         else if (seg === 'about') name = 'about';
         else if (seg === 'post') {
             post = POSTS.find(p => p.id === id) || null;
@@ -478,7 +479,7 @@
         } else {
             currentPost = null;
             document.title = SITE_TITLE;
-            if (seg !== '' && seg !== 'home' && seg !== 'post') {
+            if (seg !== '' && seg !== 'home' && seg !== 'tools' && seg !== 'post') {
                 try { history.replaceState(null, '', location.pathname + location.search + '#/'); } catch (e) {}
             }
         }
