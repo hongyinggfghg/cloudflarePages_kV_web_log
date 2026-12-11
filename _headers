@@ -28,3 +28,13 @@
 
 /api/*
   Cache-Control: no-store
+
+/hrt/api/*
+  Cache-Control: no-store
+
+/hrt/*
+  X-Frame-Options: SAMEORIGIN
+
+/hrt/share*
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow, noarchive

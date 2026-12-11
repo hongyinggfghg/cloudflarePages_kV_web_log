@@ -291,7 +291,7 @@ const Onboarding: React.FC<OnboardingProps> = ({
                     </span>
                 ) : (
                     <img
-                        src="/pwa-192x192.png"
+                        src={`${import.meta.env.BASE_URL}pwa-192x192.png`}
                         alt=""
                         width={124}
                         height={124}

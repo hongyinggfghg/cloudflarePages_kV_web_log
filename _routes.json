@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "include": [
+    "/api/*",
+    "/images/*",
+    "/hrt/*"
+  ],
+  "exclude": [
+    "/hrt/",
+    "/hrt/index.html",
+    "/hrt/assets/*",
+    "/hrt/*.png",
+    "/hrt/*.svg",
+    "/hrt/*.ico",
+    "/hrt/sw.js",
+    "/hrt/workbox-*.js",
+    "/hrt/manifest.webmanifest"
+  ]
+}

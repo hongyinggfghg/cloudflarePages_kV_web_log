@@ -96,10 +96,12 @@
 ### 2. 创建 Pages 项目
 
 任选其一：
-- **Git 仓库关联部署**：在 Cloudflare Pages 中关联本仓库，**Build command** 留空，**Build output directory** 填 `/`（仓库根目录即为静态资源）。
+- **Git 仓库关联部署**：在 Cloudflare Pages 中关联本仓库，**Root directory** 使用仓库根目录，**Build command** 设置为 `npm --prefix HRT-Tracker ci && npm --prefix HRT-Tracker run pages:build`，**Build output directory** 设置为 `pages-output`。完整的 Tracker 绑定与兼容性设置见 [Cloudflare Pages 部署说明](CLOUDFLARE_DEPLOYMENT.md)。
 - **Wrangler CLI 直传**：
   ```bash
-  npx wrangler pages deploy .
+  npm --prefix HRT-Tracker ci
+  npm --prefix HRT-Tracker run pages:build
+  npx wrangler pages deploy pages-output
   ```
 
 ### 3. 配置绑定与环境变量
@@ -273,4 +275,4 @@ npx wrangler pages dev . --kv BLOG_KV --r2 IMG_R2 --binding ADMIN_TOKEN=your-loc
 
 ## Oyama's HRT Tracker 集成
 
-上游应用源码、MIT 许可证和运行所需资源已集成在 [HRT-Tracker/](HRT-Tracker/)。博客继续从仓库根目录部署为 Cloudflare Pages；HRT Tracker 作为同仓库中的独立 Cloudflare Worker 部署。资源创建、数据库迁移、密钥和 Git 自动部署步骤见 [CLOUDFLARE_DEPLOYMENT.md](CLOUDFLARE_DEPLOYMENT.md)。公开部署请保留上游要求的 [药代模型出处](https://github.com/LaoZhong-Mihari/HRT-Recorder-PKcomponent-Test)。
+上游应用源码、MIT 许可证和运行所需资源已集成在 [HRT-Tracker/](HRT-Tracker/)。Tracker 构建后发布在本站 Pages 的 `/hrt/`，API 由 Pages Function 转发到集成的 Tracker Worker 逻辑；博客已有的根目录和 API 路由保持不变。D1、R2、Pages 构建、兼容性设置和限流注意事项见 [CLOUDFLARE_DEPLOYMENT.md](CLOUDFLARE_DEPLOYMENT.md)。公开部署请保留上游要求的 [药代模型出处](https://github.com/LaoZhong-Mihari/HRT-Recorder-PKcomponent-Test)。

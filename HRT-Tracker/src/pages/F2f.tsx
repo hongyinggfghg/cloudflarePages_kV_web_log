@@ -625,7 +625,7 @@ const F2f: React.FC<F2fProps> = ({ token, onBack }) => {
                                     </div>
                                     <p className={`${muted} pt-1`}>{t('f2f.cli_help')}</p>
                                     {command(
-                                        `hrt-f2f login --server ${window.location.origin} --code ${cliCode.code} --token-out ~/.config/hrt-f2f/token`,
+                                        `hrt-f2f login --server ${window.location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')} --code ${cliCode.code} --token-out ~/.config/hrt-f2f/token`,
                                         'cli-command',
                                     )}
                                 </div>

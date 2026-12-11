@@ -66,7 +66,7 @@ const Sidebar: React.FC<SidebarProps> = ({ navItems, currentView, onViewChange }
                             className="tap-target shrink-0 cursor-default rounded-[0.5625rem]"
                         >
                             <img
-                                src="/pwa-192x192.png"
+                                src={`${import.meta.env.BASE_URL}pwa-192x192.png`}
                                 alt=""
                                 width={36}
                                 height={36}

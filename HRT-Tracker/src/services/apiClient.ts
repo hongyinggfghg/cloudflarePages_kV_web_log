@@ -76,7 +76,9 @@ const configuredApiOrigin = (() => {
  */
 export function apiEndpoint(path: string): string {
     if (!path.startsWith('/')) throw new Error('API paths must start with "/"');
-    return configuredApiOrigin ? `${configuredApiOrigin}${path}` : path;
+    const appBase = import.meta.env.BASE_URL.replace(/\/$/, '');
+    const appPath = `${appBase}${path}`;
+    return configuredApiOrigin ? `${configuredApiOrigin}${path}` : appPath;
 }
 
 /**

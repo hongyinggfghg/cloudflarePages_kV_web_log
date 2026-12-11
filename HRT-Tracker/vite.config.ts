@@ -3,8 +3,13 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { resolveApiOrigin } from './scripts/apiOrigin';
 
-export default defineConfig(() => {
+export default defineConfig(({ mode }) => {
+    const isPagesBuild = mode === 'pages';
+    const appBase = isPagesBuild ? '/hrt/' : '/';
+    const appPathPrefix = appBase === '/' ? '' : appBase.replace(/\/$/, '');
+
     return {
+        base: appBase,
         server: {
             port: 3000,
             host: '0.0.0.0',
@@ -42,6 +47,8 @@ export default defineConfig(() => {
                     name: 'HRT Tracker',
                     short_name: 'HRT Tracker',
                     description: 'Log HRT doses and estimate hormone levels',
+                    start_url: appBase,
+                    scope: appBase,
                     theme_color: '#FFFFFF',
                     background_color: '#FFFFFF',
                     display: 'standalone',
@@ -77,23 +84,31 @@ export default defineConfig(() => {
                     cleanupOutdatedCaches: true,
                     // Shared pages require the network API and should always load the
                     // current application shell instead of an older precached shell.
-                    navigateFallbackDenylist: [/^\/share(?:\/|$)/, /^\/api(?:\/|$)/],
+                    navigateFallbackDenylist: [
+                        new RegExp(`^${appPathPrefix}/share(?:/|$)`),
+                        new RegExp(`^${appPathPrefix}/api(?:/|$)`),
+                    ],
                     runtimeCaching: [
                         {
                             // Never cache API responses: they can contain
                             // account, backup, or share data. Keep this first so
                             // no asset route can cache a response under /api.
-                            urlPattern: ({ sameOrigin, url }) => sameOrigin && /^\/api(?:\/|$)/.test(url.pathname),
+                            urlPattern: isPagesBuild
+                                ? ({ sameOrigin, url }) => sameOrigin && /^\/hrt\/api(?:\/|$)/.test(url.pathname)
+                                : ({ sameOrigin, url }) => sameOrigin && /^\/api(?:\/|$)/.test(url.pathname),
                             handler: 'NetworkOnly',
                         },
                         {
                             // Lazy route chunks are content-addressed; cache
                             // them after the first successful visit so that
                             // page keeps working offline.
-                            urlPattern: ({ request, sameOrigin, url }) =>
-                                sameOrigin &&
-                                request.destination === 'script' &&
-                                /^\/assets\/.+\.js$/.test(url.pathname),
+                            urlPattern: isPagesBuild
+                                ? ({ request, sameOrigin, url }) =>
+                                      sameOrigin &&
+                                      request.destination === 'script' &&
+                                      /^\/hrt\/assets\/.+\.js$/.test(url.pathname)
+                                : ({ request, sameOrigin, url }) =>
+                                      sameOrigin && request.destination === 'script' && /^\/assets\/.+\.js$/.test(url.pathname),
                             handler: 'CacheFirst',
                             options: {
                                 cacheName: 'route-chunks-v1',
@@ -106,10 +121,13 @@ export default defineConfig(() => {
                         },
                         {
                             // CSS for a lazy page follows the same rule.
-                            urlPattern: ({ request, sameOrigin, url }) =>
-                                sameOrigin &&
-                                request.destination === 'style' &&
-                                /^\/assets\/.+\.css$/.test(url.pathname),
+                            urlPattern: isPagesBuild
+                                ? ({ request, sameOrigin, url }) =>
+                                      sameOrigin &&
+                                      request.destination === 'style' &&
+                                      /^\/hrt\/assets\/.+\.css$/.test(url.pathname)
+                                : ({ request, sameOrigin, url }) =>
+                                      sameOrigin && request.destination === 'style' && /^\/assets\/.+\.css$/.test(url.pathname),
                             handler: 'CacheFirst',
                             options: {
                                 cacheName: 'route-styles-v1',

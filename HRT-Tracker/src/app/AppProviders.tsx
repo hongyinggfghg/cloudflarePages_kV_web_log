@@ -15,7 +15,11 @@ interface ShareRoute {
 }
 
 const getShareRoute = (): ShareRoute => {
-    if (!/^\/share\/?$/.test(window.location.pathname)) {
+    const appBase = import.meta.env.BASE_URL.replace(/\/$/, '');
+    const pathname = window.location.pathname.startsWith(`${appBase}/`)
+        ? window.location.pathname.slice(appBase.length)
+        : window.location.pathname;
+    if (!/^\/share\/?$/.test(pathname)) {
         return { isShareRoute: false, token: null, shareKey: null };
     }
 
