@@ -395,27 +395,69 @@
 
 
   const SNIPPETS = {
-    h2: s => `<h2>${s || '小标题'}</h2>\n`,
+    h2: s => `<h2>${s || '二级标题'}</h2>\n`,
     h3: s => `<h3>${s || '三级标题'}</h3>\n`,
     p: s => `<p>${s || '段落文字'}</p>\n`,
     b: s => `<strong>${s || '加粗文字'}</strong>`,
     code: s => `<code>${s || '行内代码'}</code>`,
-    pre: s => `<pre><code>${s || '# 代码'}</code></pre>\n`,
     quote: s => `<blockquote>${s || '引用的文字'}</blockquote>\n`,
     ul: s => `<ul>\n  <li>${s || '条目一'}</li>\n  <li>条目二</li>\n</ul>\n`,
     img: s => `<figure><img src="https://loremflickr.com/900/600/landscape?lock=1" alt="${s || '图片说明'}" loading="lazy"><figcaption>${s || '图片说明'}</figcaption></figure>\n`,
     link: s => `<a href="https://" target="_blank" rel="noopener">${s || '链接文字'}</a>`
   };
+  const codeLangDialog = $('#codeLangDialog');
+  let pendingCodeSelection = null;
+
+  function insertAtSelection(text, start, end, caretOffset = text.length) {
+    contentEl.setRangeText(text, start, end, 'end');
+    const caret = start + caretOffset;
+    contentEl.setSelectionRange(caret, caret);
+    queueDraftSave();
+    contentEl.focus();
+    updateStats();
+    renderPreview();
+  }
+
   $$('.insert-bar .chip').forEach(chip => {
     chip.addEventListener('click', () => {
       const start = contentEl.selectionStart, end = contentEl.selectionEnd;
       const sel = contentEl.value.slice(start, end);
+      if (chip.dataset.ins === 'pre') {
+        pendingCodeSelection = { start, end, text: sel };
+        codeLangDialog.showModal();
+        return;
+      }
+
       const out = (SNIPPETS[chip.dataset.ins] || (s => s))(sel);
-      contentEl.setRangeText(out, start, end, 'end');
-      queueDraftSave();
-      contentEl.focus();
-      updateStats(); renderPreview();
+      insertAtSelection(out, start, end);
     });
+  });
+
+  $('#codeLangCancelBtn').addEventListener('click', () => codeLangDialog.close());
+  $('#codeLangInsertBtn').addEventListener('click', () => {
+    if (!pendingCodeSelection) {
+      codeLangDialog.close();
+      return;
+    }
+
+    const { start, end, text } = pendingCodeSelection;
+    pendingCodeSelection = null;
+    const lang = window.BlogHTML.normalizeLang($('#codeLang').value);
+    const prefix = `<pre data-lang="${lang}"><code>`;
+    const code = window.BlogHTML.esc(text);
+    const out = `${prefix}${code}</code></pre>\n`;
+    codeLangDialog.close();
+    insertAtSelection(out, start, end, prefix.length + code.length);
+  });
+  codeLangDialog.addEventListener('close', () => {
+    if (!pendingCodeSelection) return;
+    const { start, end } = pendingCodeSelection;
+    pendingCodeSelection = null;
+    contentEl.focus();
+    contentEl.setSelectionRange(start, end);
+  });
+  codeLangDialog.addEventListener('click', e => {
+    if (e.target === codeLangDialog) codeLangDialog.close();
   });
 
 
@@ -431,7 +473,13 @@
   let previewOn = false;
   function renderPreview() {
     if (!previewOn) return;
-    $('#preview').innerHTML = contentEl.value ? window.sanitizePostHtml(plainCodeBlocks(contentEl.value)) : '<p class="placeholder">正文为空</p>';
+
+    const preview = $('#preview');
+    preview.innerHTML = contentEl.value
+      ? window.sanitizePostHtml(plainCodeBlocks(contentEl.value))
+      : '<p class="placeholder">正文为空</p>';
+
+    window.BlogHTML.highlightCodeBlocks(preview);
   }
   $('#previewBtn').addEventListener('click', () => {
     previewOn = !previewOn;

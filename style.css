@@ -264,7 +264,7 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
 .code-copy { display: inline-flex; align-items: center; gap: 5px; font-size: .75rem; font-weight: 500; color: var(--md-primary); padding: 5px 10px; border-radius: 8px; transition: background-color .2s; }
 .code-copy:hover { background: color-mix(in srgb, var(--md-primary) 10%, transparent); }
 .code-copy .msr { font-size: 15px; }
-.code-card pre { padding: 18px 20px; overflow-x: auto; }
+.code-card pre { padding: 18px 20px; overflow-x: scroll; }
 .code-card pre code { background: none; color: var(--md-on-surface); padding: 0; font-size: .82rem; line-height: 1.75; }
 
 /* 目录 */
@@ -377,8 +377,8 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
   /* rail 固定在左侧 88px；把 rail 宽度并入 max-width、用 padding-left 让位，
      保持 margin:0 auto 整体居中 —— 否则 margin-left 固定 + margin-right:auto
      会把内容推到左边，右侧留一大条空白 */
-  .shell { margin: 0 auto; max-width: 1328px; padding: 96px 24px 64px 112px; }
-  .app-bar-inner { max-width: 1328px; padding-left: 112px; }
+  .shell { margin: 0 auto; max-width: 1428px; padding: 96px 24px 64px 112px; }
+  .app-bar-inner { max-width: 1428px; padding-left: 112px; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
   .nav-rail { display: flex; width: 72px; }

@@ -13,6 +13,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block"
     rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
   <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="admin.css">
 </head>
@@ -135,13 +136,45 @@
           <button class="chip" data-ins="h3" type="button">H3</button>
           <button class="chip" data-ins="p" type="button">段落</button>
           <button class="chip" data-ins="b" type="button">加粗</button>
-          <button class="chip" data-ins="code" type="button">行内码</button>
+          <button class="chip" data-ins="code" type="button">行内代码</button>
           <button class="chip" data-ins="pre" type="button">代码块</button>
           <button class="chip" data-ins="quote" type="button">引用</button>
           <button class="chip" data-ins="ul" type="button">列表</button>
           <button class="chip" data-ins="img" type="button">图片</button>
           <button class="chip" data-ins="link" type="button">链接</button>
         </div>
+
+        <dialog class="code-lang-dialog" id="codeLangDialog" aria-labelledby="codeLangTitle">
+          <h2 id="codeLangTitle">选择代码语言</h2>
+          <p>选择用于语法高亮的语言；纯文本不会进行高亮。</p>
+          <div class="field">
+            <label for="codeLang">代码语言</label>
+            <select id="codeLang" autofocus>
+              <option value="text">纯文本</option>
+              <option value="javascript">JavaScript</option>
+              <option value="typescript">TypeScript</option>
+              <option value="python">Python</option>
+              <option value="html">HTML</option>
+              <option value="css">CSS</option>
+              <option value="json">JSON</option>
+              <option value="bash">Bash</option>
+              <option value="java">Java</option>
+              <option value="c">C</option>
+              <option value="cpp">C++</option>
+              <option value="csharp">C#</option>
+              <option value="go">Go</option>
+              <option value="rust">Rust</option>
+              <option value="sql">SQL</option>
+              <option value="yaml">YAML</option>
+              <option value="xml">XML</option>
+              <option value="ruby">Ruby</option>
+            </select>
+          </div>
+          <div class="code-lang-actions">
+            <button class="btn btn-text" id="codeLangCancelBtn" type="button">取消</button>
+            <button class="btn btn-filled" id="codeLangInsertBtn" type="button">插入代码块</button>
+          </div>
+        </dialog>
 
         <div class="field">
           <label for="content">正文（HTML）<i>*</i>　<span class="count" id="stats"></span></label>
@@ -253,13 +286,14 @@ ShareX「自定义上传器」：
       </p>
       <p>· 时间线：每条后面点 <span class="msr" style="font-size:14px;vertical-align:-2px">edit</span> 载入修改（再点一次可取消），点 <span
           class="msr" style="font-size:14px;vertical-align:-2px">delete</span> 删除；编辑时“追加”按钮会变为“保存修改”。</p>
-      <p>· 代码块：点“代码块”插入后，任何语言的代码直接粘贴进去即可，尖括号、引号等符号按纯文本原样显示，不需要手动转义。</p>
+      <p>· 代码块：点“代码块”并选择语言后插入，再粘贴代码即可；尖括号、引号等符号按纯文本原样显示，不需要手动转义。</p>
       <p>· 图床：图片存 Cloudflare R2，经 <span class="msr" style="font-size:14px;vertical-align:-2px">content_copy</span>
         复制外链后用“图片”标签插进正文；截图后直接 Ctrl+V 可自动上传并插入。PicGo / ShareX 见图床卡片里的对接说明（需在后端绑定 R2 桶 IMG_R2）。</p>
       <p>· 封面：表单里可上传 / 图库点选 / 填 URL 设置封面（显示在首页卡片与置顶大卡片）；“恢复默认”即删除封面，按分类用 loremflickr 自动生成。</p>
     </footer>
   </main>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
   <script src="sanitize.js"></script>
   <script src="admin.js"></script>
 </body>

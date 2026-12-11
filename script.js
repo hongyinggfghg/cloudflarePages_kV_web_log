@@ -305,6 +305,7 @@
                     <button class="code-copy" type="button"><span class="msr">content_copy</span>复制</button></div>`;
                 wrap.appendChild(pre);
             });
+            window.BlogHTML.highlightCodeBlocks(body);
         }
 
         

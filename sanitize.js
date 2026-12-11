@@ -79,11 +79,69 @@
 
   // 代码块按纯文本渲染：内容先反转义再统一转义，任意语言的 < > & 都能原样显示
   const unescapeEntities = s => String(s).replace(/&(?:amp|lt|gt|quot|#39);/gi, c => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" }[c.toLowerCase()]));
-  const plainCodeBlocks = html => String(html).replace(/<pre\b([^>]*)>([\s\S]*?)<\/pre>/gi, (m, attrs, inner) => {
-    const cm = inner.match(/^\s*<code\b[^>]*>([\s\S]*?)<\/code>\s*$/i);
-    const lang = (attrs.match(/data-lang\s*=\s*"([^"]*)"/i) || [])[1] || 'text';
-    return `<pre data-lang="${esc(lang)}"><code>${esc(unescapeEntities(cm ? cm[1] : inner))}</code></pre>`;
-  });
 
-  window.BlogHTML = { esc, unescapeEntities, plainCodeBlocks };
+  const plainCodeBlocks = html =>
+    String(html).replace(/<pre\b([^>]*)>([\s\S]*?)<\/pre>/gi, (match, attrs, inner) => {
+      const langMatch = attrs.match(/data-lang\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+      const lang = normalizeLang(langMatch && (langMatch[1] || langMatch[2] || langMatch[3]));
+
+      const codeMatch = inner.match(/^\s*<code\b[^>]*>([\s\S]*?)<\/code>\s*$/i);
+      const code = unescapeEntities(codeMatch ? codeMatch[1] : inner);
+
+      return `<pre data-lang="${esc(lang)}"><code>${esc(code)}</code></pre>`;
+    });
+  const LANG_ALIASES = {
+    js: 'javascript',
+    jsx: 'javascript',
+    ts: 'typescript',
+    py: 'python',
+    sh: 'bash',
+    shell: 'bash',
+    cs: 'csharp',
+    rb: 'ruby',
+    yml: 'yaml'
+  };
+
+  const SUPPORTED_LANGS = new Set([
+    'text', 'javascript', 'typescript', 'python', 'html', 'css',
+    'json', 'bash', 'java', 'c', 'cpp', 'csharp', 'go',
+    'rust', 'sql', 'yaml', 'xml', 'ruby'
+  ]);
+  const normalizeLang = lang => {
+    const value = String(lang || 'text')
+      .trim()
+      .toLowerCase()
+      .replace(/^language-/, '');
+
+    const normalized = LANG_ALIASES[value] || value;
+    return SUPPORTED_LANGS.has(normalized) ? normalized : 'text';
+  };
+
+  const highlightCodeBlocks = root => {
+    if (!window.hljs) {
+      console.error('Highlight.js 未加载，代码块将以纯文本显示');
+      return;
+    }
+
+    root.querySelectorAll('pre').forEach(pre => {
+      const code = pre.querySelector('code');
+      if (!code) return;
+
+      const lang = normalizeLang(pre.dataset.lang);
+      pre.dataset.lang = lang;
+
+      if (lang === 'text') return;
+
+      code.classList.add(`language-${lang}`);
+      window.hljs.highlightElement(code);
+    });
+  };
+
+  window.BlogHTML = {
+    esc,
+    unescapeEntities,
+    normalizeLang,
+    plainCodeBlocks,
+    highlightCodeBlocks
+  };
 })();
