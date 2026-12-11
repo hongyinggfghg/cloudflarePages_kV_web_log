@@ -104,11 +104,11 @@
             <input id="pHeat" type="number" value="20">
           </div>
           <div class="field">
-            <label for="pSeed">封面种子（留空 = 用文章 ID）</label>
-            <input id="pSeed" placeholder="任意字符串，同种子封面不变">
+            <label for="pSeed">旧版封面种子（兼容字段）</label>
+            <input id="pSeed" placeholder="仅保留旧数据；随机默认封面不使用此值">
           </div>
           <div class="field span-2">
-            <label for="pCover">封面图片（文章大图；留空 = 按分类自动用 loremflickr 生成）</label>
+            <label for="pCover">封面图片（文章大图；留空 = 使用随机图片）</label>
             <div class="cover-row">
               <img id="coverPreview" class="cover-preview" hidden alt="封面预览">
               <input id="pCover" placeholder="图片外链 URL，或点“上传”传到图床后自动填入">
@@ -116,7 +116,7 @@
                   class="msr">upload</span>上传</button>
               <button class="chip" type="button" id="coverPickBtn" title="从图床已上传的图片里点选一张"><span
                   class="msr">photo_library</span>图库</button>
-              <button class="chip" type="button" id="coverClearBtn" title="删除自定义封面，恢复 loremflickr 自动生成"><span
+              <button class="chip" type="button" id="coverClearBtn" title="删除自定义封面，恢复随机图片"><span
                   class="msr">restart_alt</span>恢复默认</button>
             </div>
           </div>
@@ -289,7 +289,7 @@ ShareX「自定义上传器」：
       <p>· 代码块：点“代码块”并选择语言后插入，再粘贴代码即可；尖括号、引号等符号按纯文本原样显示，不需要手动转义。</p>
       <p>· 图床：图片存 Cloudflare R2，经 <span class="msr" style="font-size:14px;vertical-align:-2px">content_copy</span>
         复制外链后用“图片”标签插进正文；截图后直接 Ctrl+V 可自动上传并插入。PicGo / ShareX 见图床卡片里的对接说明（需在后端绑定 R2 桶 IMG_R2）。</p>
-      <p>· 封面：表单里可上传 / 图库点选 / 填 URL 设置封面（显示在首页卡片与置顶大卡片）；“恢复默认”即删除封面，按分类用 loremflickr 自动生成。</p>
+      <p>· 封面：表单里可上传 / 图库点选 / 填 URL 设置封面（显示在首页卡片与置顶大卡片）；“恢复默认”即删除自定义封面，改用随机图片。</p>
     </footer>
   </main>
 

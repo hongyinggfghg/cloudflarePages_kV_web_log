@@ -45,22 +45,10 @@
     const safe = fn => { try { fn(); } catch (e) { console.error('渲染出错：', e); } };
 
     
-    const FLICKR = 'https://loremflickr.com';
-    const CAT_IMG = {
-        '前端': 'computer,keyboard',
-        '生活': 'city,nature',
-        'game': 'game,military'
-    };
-    function seedNum(s) {
-        const str = String(s || 'img');
-        let h = 0;
-        for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
-        return h % 1000000;
-    }
-    function coverUrl(p, w, h) {
+    const RANDOM_IMAGE = 'https://uapis.cn/api/v1/random/image';
+    function coverUrl(p) {
         if (p.cover) return esc(p.cover); 
-        const kw = CAT_IMG[p.category] || 'landscape';
-        return FLICKR + '/' + w + '/' + h + '/' + kw + '?lock=' + seedNum(p.seed || p.id);
+        return RANDOM_IMAGE;
     }
 
     
@@ -165,7 +153,7 @@
         if (feedCount) feedCount.textContent = '共 ' + list.length + ' 篇';
         postList.innerHTML = list.map((p, i) => `
             <article class="post-item" data-id="${esc(p.id)}" style="animation-delay:${Math.min(i * 45, 320)}ms">
-                <div class="pi-media"><img loading="lazy" src="${coverUrl(p, 240, 180)}" alt="${esc(p.title)} 的封面"></div>
+                <div class="pi-media"><img loading="lazy" src="${coverUrl(p)}" alt="${esc(p.title)} 的封面"></div>
                 <div class="pi-body">
                     <div class="pi-meta">
                         <span class="assist-chip">${esc(p.category)}</span>
@@ -188,7 +176,7 @@
         const p = featuredPost;
         slot.innerHTML = `
             <article class="featured" data-id="${esc(p.id)}">
-                <div class="featured-media"><img src="${coverUrl(p, 960, 720)}" alt="${esc(p.title)} 的封面"></div>
+                <div class="featured-media"><img src="${coverUrl(p)}" alt="${esc(p.title)} 的封面"></div>
                 <div class="featured-body">
                     <span class="featured-tag"><span class="msr">auto_awesome</span>${p.featured ? '置顶推荐' : '最新一篇'}</span>
                     <h2>${esc(p.title)}</h2>

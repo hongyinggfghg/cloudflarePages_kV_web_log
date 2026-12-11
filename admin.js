@@ -402,7 +402,7 @@
     code: s => `<code>${s || '行内代码'}</code>`,
     quote: s => `<blockquote>${s || '引用的文字'}</blockquote>\n`,
     ul: s => `<ul>\n  <li>${s || '条目一'}</li>\n  <li>条目二</li>\n</ul>\n`,
-    img: s => `<figure><img src="https://loremflickr.com/900/600/landscape?lock=1" alt="${s || '图片说明'}" loading="lazy"><figcaption>${s || '图片说明'}</figcaption></figure>\n`,
+    img: s => `<figure><img src="https://uapis.cn/api/v1/random/image" alt="${s || '图片说明'}" loading="lazy"><figcaption>${s || '图片说明'}</figcaption></figure>\n`,
     link: s => `<a href="https://" target="_blank" rel="noopener">${s || '链接文字'}</a>`
   };
   const codeLangDialog = $('#codeLangDialog');
@@ -758,7 +758,7 @@
     loadImages();
   });
 
-  // ============ 封面图片（自建图床 / 外链，留空回落 loremflickr） ============
+  // ============ 封面图片（自建图床 / 外链，留空使用随机图片） ============
   const coverEl = $('#pCover'), coverPreview = $('#coverPreview');
   let coverPicking = false;
 
@@ -777,7 +777,7 @@
     coverEl.value = '';
     queueDraftSave();
     updateCoverPreview();
-    msg('info', '已清除自定义封面：发布后按分类用 loremflickr 自动生成', 'restart_alt');
+    msg('info', '已清除自定义封面：发布后使用随机图片', 'restart_alt');
   });
 
 
