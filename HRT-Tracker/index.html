@@ -9,6 +9,23 @@
         />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="theme-color" content="#f5faf9" />
+        <script>
+            (() => {
+                const sharedTheme = localStorage.getItem('hy-blog-theme');
+                const savedTheme = localStorage.getItem('app-theme');
+                const theme =
+                    sharedTheme === 'light' || sharedTheme === 'dark'
+                        ? sharedTheme
+                        : savedTheme || 'system';
+                if (theme === 'mono') document.documentElement.classList.add('mono');
+                if (
+                    theme === 'dark' ||
+                    (theme !== 'light' && theme !== 'mono' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+                ) {
+                    document.documentElement.classList.add('dark');
+                }
+            })();
+        </script>
         <meta
             name="description"
             content="Log HRT doses and lab results, estimate hormone levels, and share a read-only record when you choose to."

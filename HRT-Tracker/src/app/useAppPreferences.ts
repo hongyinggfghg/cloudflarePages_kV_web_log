@@ -52,13 +52,21 @@ export const useAppPreferences = (setLang: (lang: Lang) => void) => {
     }, [hideSiteLabel]);
 
     const [theme, setTheme] = useState<AppTheme>(() => {
+        const sharedTheme = localStorage.getItem('hy-blog-theme');
+        if (sharedTheme === 'light' || sharedTheme === 'dark') return sharedTheme;
+
         const saved = localStorage.getItem('app-theme');
-        return (saved as AppTheme) || 'system';
+        return saved === 'light' || saved === 'dark' || saved === 'system' || saved === 'mono' ? saved : 'system';
     });
 
     // --- Theme Effect ---
     useEffect(() => {
         localStorage.setItem('app-theme', theme);
+        const sharedTheme =
+            theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+                ? 'dark'
+                : 'light';
+        localStorage.setItem('hy-blog-theme', sharedTheme);
         const root = window.document.documentElement;
 
         const applyTheme = (isDark: boolean) => {
@@ -81,13 +89,26 @@ export const useAppPreferences = (setLang: (lang: Lang) => void) => {
         if (theme === 'system') {
             const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
             applyTheme(mediaQuery.matches);
-            const handleChange = (e: MediaQueryListEvent) => applyTheme(e.matches);
+            const handleChange = (e: MediaQueryListEvent) => {
+                applyTheme(e.matches);
+                localStorage.setItem('hy-blog-theme', e.matches ? 'dark' : 'light');
+            };
             mediaQuery.addEventListener('change', handleChange);
             return () => mediaQuery.removeEventListener('change', handleChange);
         } else {
             applyTheme(theme === 'dark');
         }
     }, [theme]);
+
+    useEffect(() => {
+        const syncTheme = (event: StorageEvent) => {
+            if (event.key === 'hy-blog-theme' && (event.newValue === 'light' || event.newValue === 'dark')) {
+                setTheme(event.newValue);
+            }
+        };
+        window.addEventListener('storage', syncTheme);
+        return () => window.removeEventListener('storage', syncTheme);
+    }, []);
 
     // Imported complete bundles carry only the confirmed preference keys. The
     // data layer returns them; the app owns the React state and storage effects.

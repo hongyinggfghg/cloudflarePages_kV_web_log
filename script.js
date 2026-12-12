@@ -66,6 +66,11 @@
         if (icon) icon.textContent = dark ? 'light_mode' : 'dark_mode';
         btn.setAttribute('aria-label', dark ? '切换到亮色主题' : '切换到暗色主题');
     }
+    window.addEventListener('storage', e => {
+        if (e.key !== 'hy-blog-theme' || (e.newValue !== 'light' && e.newValue !== 'dark')) return;
+        root.dataset.theme = e.newValue;
+        syncThemeBtn();
+    });
     function handleThemeToggle(e) {
         const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
         const x = e.clientX || innerWidth - 40, y = e.clientY || 40;

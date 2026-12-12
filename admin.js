@@ -21,6 +21,11 @@
   function syncTheme() {
     $('#themeBtn .msr').textContent = root.dataset.theme === 'dark' ? 'light_mode' : 'dark_mode';
   }
+  window.addEventListener('storage', e => {
+    if (e.key !== 'hy-blog-theme' || (e.newValue !== 'light' && e.newValue !== 'dark')) return;
+    root.dataset.theme = e.newValue;
+    syncTheme();
+  });
   $('#themeBtn').addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     localStorage.setItem('hy-blog-theme', root.dataset.theme);
