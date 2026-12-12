@@ -40,7 +40,7 @@ npx wrangler d1 create hrt-tracker-prod
 npx wrangler r2 bucket create hrt-tracker-avatars
 ~~~~
 
-D1 数据库已创建，`HRT-Tracker/wrangler.toml` 中的 `database_id` 已填写为 `1961f907-0670-4557-a640-e6725e6c0e88`；R2 桶名为 `hrt-tracker-avatars`。首次创建 R2 桶前需在 Cloudflare Dashboard 启用 R2。创建后应用远端迁移：
+D1 数据库已创建，`HRT-Tracker/wrangler.toml` 中的 `database_id` 已填写为 `1961f907-0670-4557-a640-e6725e6c0e88`**不要填这个ID**；R2 桶名为 `hrt-tracker-avatars`。首次创建 R2 桶前需在 Cloudflare Dashboard 启用 R2。创建后应用远端迁移：
 
 ~~~~bash
 npm run wrangler:migrate:reconcile
