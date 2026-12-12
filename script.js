@@ -6,6 +6,7 @@
      * ============================================================ */
     const SITE_TITLE = 'sunset_red的web_log!!!';
     const SITE_START = new Date('2026-08-16'); // 建站日期 2026.8.16
+    const HRT_DAY = new Date('2026-11-9');// // 2026.11.9
 
     
     const POSTS = [
@@ -648,11 +649,14 @@
     function renderAboutStats() {
         const p = document.getElementById('asPosts');
         const d = document.getElementById('asDays');
+        const hrt = document.getElementById('asHRT');   
         if (p) p.textContent = POSTS.length;
         if (d) d.textContent = Math.max(0, Math.floor((Date.now() - SITE_START) / 864e5));
+        if (hrt) hrt.textContent = Math.max(0, Math.floor((Date.now() - HRT_DAY) / 864e5));
     }
 
-    
+   
+     
     function bindEvents() {
         on('#themeBtn', 'click', handleThemeToggle);
 
