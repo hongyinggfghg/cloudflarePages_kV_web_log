@@ -129,6 +129,7 @@ export const ZH = {
     'nav.lab': '检查',
     'nav.settings': '设置',
     'nav.back': '返回',
+    'nav.blog': '返回博客',
 
     'status.estimate': '当前估算血药浓度',
     'status.read_me': '重要提示',

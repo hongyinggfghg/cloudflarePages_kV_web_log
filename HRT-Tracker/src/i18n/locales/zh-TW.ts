@@ -140,6 +140,7 @@ export const ZH_TW = {
     'nav.lab': '檢驗',
     'nav.settings': '設定',
     'nav.back': '返回',
+    'nav.blog': '返回部落格',
 
     'status.estimate': '目前估算濃度',
     'status.read_me': '重要提示',

@@ -135,6 +135,7 @@ export const JA = {
     'nav.lab': '検査',
     'nav.settings': '設定',
     'nav.back': '戻る',
+    'nav.blog': 'ブログに戻る',
 
     'status.estimate': '現在の推定濃度',
     'status.read_me': '重要事項',

@@ -168,6 +168,7 @@ export const YUE = {
     'nav.history': '記錄',
     'nav.lab': '檢驗',
     'nav.settings': '設定',
+    'nav.blog': '返去博客',
 
     'status.estimate': '而家估算濃度',
     'status.weight': '體重',

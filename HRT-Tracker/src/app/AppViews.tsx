@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import BottomNav from '../components/BottomNav';
+import { ArrowLeft } from '../components/icons';
 import JsDependencyNotice from '../components/JsDependencyNotice';
 import PageLoading from '../components/PageLoading';
 import PasswordPrompt from '../components/PasswordPrompt';
@@ -214,13 +215,30 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                 }}
             />
             <div className="flex-1 flex flex-col overflow-hidden w-full bg-[var(--bg)] relative">
-                {/* Mobile site label — reflects the current deployment host. Hidden,
-                    it still keeps its top padding, which is what holds the content
-                    clear of a notch or status bar. */}
-                <div
-                    className={`md:hidden shrink-0 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] ${hideSiteLabel ? '' : 'pb-1 text-center text-xs font-medium tracking-wide text-muted select-none'}`}
-                >
-                    {!hideSiteLabel && window.location.hostname}
+                {/* The mobile site label and app-wide actions share the safe-area
+                    toolbar; the actions stay available on desktop too. */}
+                <div className="shrink-0 flex items-center justify-between gap-2 px-4 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-2 md:px-6 md:pt-3">
+                    <div className="min-w-0 flex-1 md:hidden">
+                        {!hideSiteLabel && (
+                            <span className="block truncate text-xs font-medium tracking-wide text-muted select-none">
+                                {window.location.hostname}
+                            </span>
+                        )}
+                    </div>
+                    <div className="ms-auto flex shrink-0 items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => setTheme(isDarkMode ? 'light' : 'dark')}
+                            aria-label={t(isDarkMode ? 'theme.light' : 'theme.dark')}
+                            className="btn-ghost tap-target whitespace-nowrap"
+                        >
+                            {t(isDarkMode ? 'theme.light' : 'theme.dark')}
+                        </button>
+                        <a href="/" className="btn-secondary tap-target whitespace-nowrap">
+                            <ArrowLeft size={18} aria-hidden="true" />
+                            <span>{t('nav.blog')}</span>
+                        </a>
+                    </div>
                 </div>
 
                 {/* Operator banner. Outside the scroller and keyed off nothing in

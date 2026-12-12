@@ -133,6 +133,7 @@ export const KO = {
     'nav.lab': '검사',
     'nav.settings': '설정',
     'nav.back': '뒤로',
+    'nav.blog': '블로그로 돌아가기',
     'nav.account': '계정',
 
     'status.estimate': '현재 예상 농도',

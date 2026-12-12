@@ -142,6 +142,7 @@ export const RU = {
     'nav.lab': 'Анализы',
     'nav.settings': 'Настройки',
     'nav.back': 'Назад',
+    'nav.blog': 'Вернуться в блог',
     'status.estimate': 'Текущий расчётный уровень',
     'status.read_me': 'Прочтите',
     'status.weight': 'Вес',

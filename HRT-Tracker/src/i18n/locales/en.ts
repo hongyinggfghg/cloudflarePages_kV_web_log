@@ -137,6 +137,7 @@ export const EN_BASE = {
     'nav.lab': 'Labs',
     'nav.settings': 'Settings',
     'nav.back': 'Back',
+    'nav.blog': 'Back to blog',
 
     'status.estimate': 'Current estimated level',
     'status.read_me': 'Read me',

@@ -141,6 +141,7 @@ export const TR = {
     'nav.lab': 'Tahliller',
     'nav.settings': 'Ayarlar',
     'nav.back': 'Geri',
+    'nav.blog': 'Bloga dön',
     'nav.account': 'Hesap',
 
     'status.estimate': 'Tahmini mevcut konsantrasyon',

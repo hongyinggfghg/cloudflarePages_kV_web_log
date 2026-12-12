@@ -141,6 +141,7 @@ export const UK = {
     'nav.lab': 'Аналізи',
     'nav.settings': 'Параметри',
     'nav.back': 'Назад',
+    'nav.blog': 'Повернутися до блогу',
     'status.estimate': 'Поточний розрахунковий рівень',
     'status.read_me': 'Прочитайте',
     'status.weight': 'Вага',
