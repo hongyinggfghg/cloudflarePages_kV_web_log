@@ -34,6 +34,7 @@ import { SelectChevron } from '../components/CustomSelect';
 import { buildSharedDosageSnapshot } from '../services/shareSnapshot';
 import { copyText } from '../utils/clipboard';
 import { MAX_SHARE_EXPIRY_YEAR, isLongLivedShare, shareExpiryProblem } from '../../shareExpiry';
+import type { PublicCurveController } from '../hooks/usePublicCurve';
 
 interface ShareSettingsProps {
     onBack: () => void;
@@ -42,6 +43,7 @@ interface ShareSettingsProps {
     events: DoseEvent[];
     simulation: SimulationResult | null;
     calibrationFn: (timeH: number) => number;
+    publicCurve: PublicCurveController;
 }
 
 const toLocalDateTimeValue = (timestamp: number): string => {
@@ -70,6 +72,7 @@ const ShareSettings: React.FC<ShareSettingsProps> = ({
     events,
     simulation,
     calibrationFn,
+    publicCurve,
 }) => {
     const { lang, t } = useTranslation();
     const { showDialog } = useDialog();
@@ -233,12 +236,79 @@ const ShareSettings: React.FC<ShareSettingsProps> = ({
         );
     };
 
+    const handlePublicCurveChange = (next: boolean) => {
+        if (next) {
+            if (!publicCurve.hasCurve || publicCurve.occupied) return;
+            showDialog(
+                'confirm',
+                copy.publicCurveDisclosure,
+                async () => {
+                    await publicCurve.enable();
+                },
+                { title: copy.publicCurveTitle, confirmLabel: copy.publicCurveEnable },
+            );
+            return;
+        }
+        showDialog(
+            'confirm',
+            copy.publicCurveDisableConfirm,
+            async () => {
+                await publicCurve.disable();
+            },
+            { danger: true, confirmLabel: copy.publicCurveDisable },
+        );
+    };
+
     return (
         <div className="relative space-y-4 md:pb-32">
             <PageHeader onBack={onBack} title={copy.modalTitle} />
 
             <div className={PAGE_COLUMN}>
                 <p className="pb-5 text-sm leading-relaxed text-muted">{copy.modalDescription}</p>
+                <section className="mb-6 border-b-(length:--hairline) border-[var(--border)] pb-6">
+                    <h2 className="text-sm font-semibold text-body">{copy.publicCurveTitle}</h2>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted">{copy.publicCurveDescription}</p>
+                    <div id="public-curve-disclosure" className="callout mt-4">
+                        {copy.publicCurveDisclosure}
+                    </div>
+                    <div className="mt-4 flex items-center justify-between gap-4">
+                        <div className="min-w-0 text-sm text-body" aria-live="polite">
+                            {publicCurve.loading
+                                ? copy.publicCurveLoading
+                                : publicCurve.occupied
+                                  ? copy.publicCurveOccupied
+                                  : publicCurve.enabled
+                                    ? copy.publicCurveEnabled
+                                    : copy.publicCurveDisabled}
+                        </div>
+                        <Switch
+                            checked={publicCurve.enabled}
+                            onChange={handlePublicCurveChange}
+                            label={copy.publicCurveTitle}
+                            describedBy="public-curve-disclosure"
+                            disabled={
+                                publicCurve.loading ||
+                                publicCurve.saving ||
+                                (publicCurve.occupied && !publicCurve.enabled) ||
+                                (!publicCurve.enabled && !publicCurve.hasCurve)
+                            }
+                        />
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-muted" aria-live="polite">
+                        {!publicCurve.hasCurve && !publicCurve.enabled
+                            ? copy.publicCurveNoData
+                            : publicCurve.error
+                              ? publicCurve.error === 'unavailable'
+                                  ? copy.publicCurveUnavailable
+                                  : copy.publicCurveError
+                              : null}
+                    </p>
+                    {publicCurve.saving && (
+                        <p className="mt-2 text-xs text-muted" role="status">
+                            {copy.publicCurveSaving}
+                        </p>
+                    )}
+                </section>
                 {createdShare ? (
                     <div className="pb-0 pt-5">
                         <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-2 text-body">

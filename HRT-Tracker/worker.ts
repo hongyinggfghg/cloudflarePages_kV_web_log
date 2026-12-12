@@ -40,6 +40,7 @@ import { handleContentRoute } from './src/server/routes/content';
 import { handleSharesRoute } from './src/server/routes/shares';
 import { handleAuthRoute } from './src/server/routes/auth';
 import { handleSharesAccessRoute } from './src/server/routes/sharesAccess';
+import { handlePublicCurveManageRoute } from './src/server/routes/publicCurve';
 
 import type { Env } from './src/server/env';
 export type { Env } from './src/server/env';
@@ -610,6 +611,23 @@ export default {
                 if (payload.hrt === true && !url.pathname.startsWith('/api/tool/v1/')) {
                     return jsonError('FORBIDDEN', 'This token is limited to tool operations', 403);
                 }
+
+                const publicCurveResponse = await handlePublicCurveManageRoute(
+                    createRequestContext(
+                        request,
+                        env,
+                        ctx,
+                        jwtSecret,
+                        corsHeaders,
+                        privateCacheHeaders,
+                        withSecurityHeaders,
+                        jsonError,
+                        shareJson,
+                        sessionInvalid,
+                    ),
+                    userId,
+                );
+                if (publicCurveResponse) return publicCurveResponse;
 
                 // --- community funding vote (same session auth) ---
                 if (url.pathname === '/api/vote/me' && request.method === 'GET') {

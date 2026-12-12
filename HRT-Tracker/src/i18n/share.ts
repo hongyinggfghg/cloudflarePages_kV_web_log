@@ -4,6 +4,20 @@ export interface ShareCopy {
     action: string;
     modalTitle: string;
     modalDescription: string;
+    publicCurveTitle: string;
+    publicCurveDescription: string;
+    publicCurveDisclosure: string;
+    publicCurveEnable: string;
+    publicCurveDisable: string;
+    publicCurveEnabled: string;
+    publicCurveDisabled: string;
+    publicCurveLoading: string;
+    publicCurveSaving: string;
+    publicCurveNoData: string;
+    publicCurveUnavailable: string;
+    publicCurveError: string;
+    publicCurveOccupied: string;
+    publicCurveDisableConfirm: string;
     snapshotNote: string;
     liveSnapshotNote: string;
     liveToggle: string;
@@ -69,6 +83,22 @@ const en: ShareCopy = {
     action: 'Share',
     modalTitle: 'Share dosage details',
     modalDescription: 'Create a read-only snapshot of your dosage chart and history.',
+    publicCurveTitle: 'Publish current curve',
+    publicCurveDescription:
+        'Keep a public, rolling 14-day concentration curve on the blog. It refreshes while HRT Tracker is open and your account data is ready.',
+    publicCurveDisclosure:
+        'Anyone can view this curve while publishing is on. Only relative time and concentration samples are shared; dose records, exact dates, lab results, weight, and account details are not.',
+    publicCurveEnable: 'Publish curve',
+    publicCurveDisable: 'Stop publishing',
+    publicCurveEnabled: 'Publicly visible · updates while Tracker is open',
+    publicCurveDisabled: 'Not published',
+    publicCurveLoading: 'Checking publishing status…',
+    publicCurveSaving: 'Updating public curve…',
+    publicCurveNoData: 'Log doses in the current HRT mode before publishing a curve.',
+    publicCurveUnavailable: 'Could not check the publishing status. Please retry later.',
+    publicCurveError: 'Could not update the public curve. Please retry.',
+    publicCurveOccupied: 'Another account currently manages the blog’s public curve.',
+    publicCurveDisableConfirm: 'Remove the public curve now? Blog visitors will no longer be able to view it.',
     snapshotNote:
         'Your dosage records, modelled curve, and timezone are encrypted on this device before upload and kept until the link expires. The key is part of the link, so the service cannot read them. Later changes will not appear. Lab results, weight, profile details, and account data are not included.',
     liveSnapshotNote:
@@ -143,6 +173,21 @@ const copy: Record<Lang, ShareCopy> = {
         action: '分享',
         modalTitle: '分享用药详情',
         modalDescription: '创建一个仅可查看的快照，包含您的剂量图表和用药记录。',
+        publicCurveTitle: '公开当前曲线',
+        publicCurveDescription: '在博客展示滚动更新的近 14 天激素浓度曲线。Tracker 打开且账户数据就绪时会自动更新。',
+        publicCurveDisclosure:
+            '开启后，任何人都可以查看此曲线。只公开相对时间和浓度样本；不公开用药记录、具体日期、检查结果、体重或账户资料。',
+        publicCurveEnable: '公开曲线',
+        publicCurveDisable: '停止公开',
+        publicCurveEnabled: '已公开 · Tracker 打开时自动更新',
+        publicCurveDisabled: '未公开',
+        publicCurveLoading: '正在检查公开状态…',
+        publicCurveSaving: '正在更新公开曲线…',
+        publicCurveNoData: '请先在当前 HRT 模式下记录用药，再公开曲线。',
+        publicCurveUnavailable: '无法检查公开状态，请稍后重试。',
+        publicCurveError: '无法更新公开曲线，请重试。',
+        publicCurveOccupied: '博客的公开曲线目前由另一个账户管理。',
+        publicCurveDisableConfirm: '立即移除公开曲线？博客访客将无法继续查看。',
         snapshotNote:
             '您的用药记录、模型曲线和时区会先在本设备上加密再上传，并保存到链接过期。密钥只在链接里，服务端无法读取。之后的修改不会同步；检查结果、体重、个人资料和账户数据不会被包含。',
         liveSnapshotNote:
@@ -210,6 +255,21 @@ const copy: Record<Lang, ShareCopy> = {
         action: '分享',
         modalTitle: '分享用藥詳情',
         modalDescription: '建立一個僅供檢視的快照，包含劑量圖表與用藥紀錄。',
+        publicCurveTitle: '公開目前曲線',
+        publicCurveDescription: '在部落格展示滾動更新的近 14 天激素濃度曲線。Tracker 開啟且帳戶資料就緒時會自動更新。',
+        publicCurveDisclosure:
+            '開啟後，任何人都可以查看此曲線。只公開相對時間和濃度樣本；不公開用藥紀錄、具體日期、檢查結果、體重或帳戶資料。',
+        publicCurveEnable: '公開曲線',
+        publicCurveDisable: '停止公開',
+        publicCurveEnabled: '已公開 · Tracker 開啟時自動更新',
+        publicCurveDisabled: '未公開',
+        publicCurveLoading: '正在檢查公開狀態…',
+        publicCurveSaving: '正在更新公開曲線…',
+        publicCurveNoData: '請先在目前 HRT 模式下記錄用藥，再公開曲線。',
+        publicCurveUnavailable: '無法檢查公開狀態，請稍後再試。',
+        publicCurveError: '無法更新公開曲線，請再試一次。',
+        publicCurveOccupied: '部落格的公開曲線目前由另一個帳戶管理。',
+        publicCurveDisableConfirm: '立即移除公開曲線？部落格訪客將無法繼續查看。',
         snapshotNote:
             '您的用藥紀錄、模型曲線與時區會先在本裝置上加密再上傳，並保存到連結到期。金鑰只在連結裡，服務端無法讀取。之後的修改不會同步；檢查結果、體重、個人資料與帳戶資料不會被包含。',
         liveSnapshotNote:
@@ -277,6 +337,21 @@ const copy: Record<Lang, ShareCopy> = {
         action: '分享',
         modalTitle: '分享用藥詳情',
         modalDescription: '建立一個只可以睇嘅快照，包含劑量圖表同用藥紀錄。',
+        publicCurveTitle: '公開目前曲線',
+        publicCurveDescription: '喺博客展示滾動更新嘅近 14 日激素濃度曲線。Tracker 開住而且帳戶資料準備好時會自動更新。',
+        publicCurveDisclosure:
+            '開啟後，任何人都可以睇呢條曲線。只會公開相對時間同濃度樣本；唔會公開用藥紀錄、具體日期、檢查結果、體重或者帳戶資料。',
+        publicCurveEnable: '公開曲線',
+        publicCurveDisable: '停止公開',
+        publicCurveEnabled: '已公開 · Tracker 開住時自動更新',
+        publicCurveDisabled: '未公開',
+        publicCurveLoading: '檢查緊公開狀態…',
+        publicCurveSaving: '更新緊公開曲線…',
+        publicCurveNoData: '請先喺目前 HRT 模式記錄用藥，再公開曲線。',
+        publicCurveUnavailable: '檢查唔到公開狀態，請遲啲再試。',
+        publicCurveError: '更新唔到公開曲線，請再試。',
+        publicCurveOccupied: '博客嘅公開曲線而家由另一個帳戶管理。',
+        publicCurveDisableConfirm: '而家移除公開曲線？博客訪客之後就睇唔到。',
         snapshotNote:
             '您嘅用藥紀錄、模型曲線同時區會先喺呢部裝置加密先上傳，保存到連結到期。金鑰只喺連結入面，伺服器睇唔到。之後嘅修改唔會同步；檢查結果、體重、個人資料同帳戶資料唔會包括。',
         liveSnapshotNote:

@@ -64,6 +64,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
         mode,
         user,
         token,
+        publicCurve,
         logout,
         theme,
         setTheme,
@@ -340,6 +341,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 events={events}
                                 simulation={simulation}
                                 calibrationFn={calibrationFn}
+                                publicCurve={publicCurve}
                             />
                         )}
 

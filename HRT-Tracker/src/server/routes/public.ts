@@ -10,9 +10,13 @@ import { checkRateLimit } from '../rateLimit';
 import { NOTICE_COLUMNS, type SiteNoticeRow, serializeNotice } from '../notice';
 import { handleDonationPublic, readDonationPayout, upsertDonationTrade, validateMoneroAddress } from '../donation';
 import { createAnonPayInvoice, parseInvoiceRequest, parseTrocadorTrade, webhookKeyMatches } from '../trocador';
+import { handlePublicCurvePublicRoute } from './publicCurve';
 
 export async function handlePublicRoutes(ctx: RequestContext): Promise<Response | null> {
     const { request, env, url, corsHeaders, jsonError, withSecurityHeaders } = ctx;
+
+    const publicCurveResponse = await handlePublicCurvePublicRoute(ctx);
+    if (publicCurveResponse) return publicCurveResponse;
 
     // /api/hrt/capability
     if (url.pathname === '/api/hrt/capability' && request.method === 'GET') {

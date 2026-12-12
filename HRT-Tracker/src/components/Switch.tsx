@@ -19,7 +19,8 @@ const Switch: React.FC<{
     label?: string;
     id?: string;
     describedBy?: string;
-}> = ({ checked, onChange, label, id, describedBy }) => (
+    disabled?: boolean;
+}> = ({ checked, onChange, label, id, describedBy, disabled = false }) => (
     <button
         id={id}
         type="button"
@@ -27,8 +28,9 @@ const Switch: React.FC<{
         aria-checked={checked}
         aria-label={label}
         aria-describedby={describedBy}
+        disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`relative inline-flex switch-track h-[1.625rem] w-11 shrink-0 items-center rounded-full ${checked ? 'bg-[var(--accent)]' : 'bg-[var(--border-strong)]'}`}
+        className={`relative inline-flex switch-track h-[1.625rem] w-11 shrink-0 items-center rounded-full disabled:cursor-not-allowed disabled:opacity-50 ${checked ? 'bg-[var(--accent)]' : 'bg-[var(--border-strong)]'}`}
     >
         <span
             className={`inline-block switch-knob size-[1.375rem] rounded-full bg-white ${checked ? 'translate-x-5' : 'translate-x-0.5'}`}

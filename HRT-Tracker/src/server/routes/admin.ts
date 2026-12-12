@@ -718,6 +718,7 @@ export async function handleAdminRoute(ctx: RequestContext, payload: any): Promi
         await env.DB.batch([
             env.DB.prepare('DELETE FROM dosage_shares WHERE user_id = ?').bind(targetId),
             env.DB.prepare('DELETE FROM content WHERE user_id = ?').bind(targetId),
+            env.DB.prepare('DELETE FROM public_current_curve WHERE owner_id = ?').bind(targetId),
             env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(targetId),
             env.DB.prepare('DELETE FROM passkeys WHERE user_id = ?').bind(targetId),
             env.DB.prepare('DELETE FROM backup_codes WHERE user_id = ?').bind(targetId),

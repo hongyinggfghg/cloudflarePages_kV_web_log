@@ -133,6 +133,7 @@ export async function handleUserProfileRoute(
         await ensureCommunityVoteSchema(env);
         await env.DB.batch([
             env.DB.prepare('DELETE FROM dosage_shares WHERE user_id = ?').bind(userId),
+            env.DB.prepare('DELETE FROM public_current_curve WHERE owner_id = ?').bind(userId),
             env.DB.prepare('DELETE FROM content WHERE user_id = ?').bind(userId),
             env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(userId),
             env.DB.prepare('DELETE FROM passkeys WHERE user_id = ?').bind(userId),

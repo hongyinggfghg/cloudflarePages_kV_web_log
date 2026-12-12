@@ -98,6 +98,12 @@ html { scroll-behavior: smooth; scroll-padding-top: 92px; }
 .hero-actions { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
 .hero-meta { margin-top: 28px; font-size: .8125rem; color: var(--md-on-surface-variant); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .hero-meta .msr { font-size: 17px; }
+
+/* ---------------- HRT public curve ---------------- */
+.public-hrt-curve { min-width: 0; color: var(--md-on-surface-variant); font-size: .8125rem; }
+.public-hrt-curve svg { display: block; width: 100%; height: auto; overflow: visible; }
+.public-hrt-curve svg text { fill: var(--md-on-surface-variant); font: 11px 'Google Sans Text', 'Noto Sans SC', sans-serif; }
+.public-curve-caption { margin-top: 6px; font-size: .75rem; line-height: 1.5; color: var(--md-on-surface-variant); }
 .hero-meta .sep { color: var(--md-outline-variant); margin: 0 4px; }
 
 /* Hero 装饰形状 */

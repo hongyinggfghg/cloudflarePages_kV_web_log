@@ -8,6 +8,7 @@ import { useAppData } from '../hooks/useAppData';
 import { useAppNavigation } from '../hooks/useAppNavigation';
 import { useCloudSync } from '../hooks/useCloudSync';
 import { useLiveShareSync } from '../hooks/useLiveShareSync';
+import { usePublicCurve } from '../hooks/usePublicCurve';
 import { buildSyncStateFromStorage } from '../utils/localDataMigration';
 import { hasContent } from '../utils/syncMerge';
 import { shouldShowOnboarding } from '../pages/Onboarding';
@@ -34,6 +35,14 @@ export const useAppShell = () => {
     const preferences = useAppPreferences(setLang);
     const data = useAppData(showDialog, { withPrediction: preferences.showPrediction });
     const nowH = data.currentTime.getTime() / 3600000;
+    const publicCurve = usePublicCurve({
+        token,
+        userId: user?.id ?? null,
+        mode,
+        ready: data.readyScope === data.scope,
+        simulation: data.simulation,
+        calibrationFn: data.calibrationFn,
+    });
 
     useLiveShareSync({
         authToken: token,
@@ -188,6 +197,7 @@ export const useAppShell = () => {
         nowH,
         handleEditEvent,
         syncState,
+        publicCurve,
     };
 };
 

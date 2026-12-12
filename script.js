@@ -52,6 +52,104 @@
         return RANDOM_IMAGE;
     }
 
+    async function loadPublicHrtCurve() {
+        const container = document.getElementById('publicHrtCurve');
+        if (!container) return;
+        try {
+            const response = await fetch('/hrt/api/public-curve', { headers: { Accept: 'application/json' } });
+            if (!response.ok) throw new Error(`Public curve request failed (${response.status})`);
+            const payload = await response.json();
+            const curve = payload?.curve;
+            if (!curve) {
+                container.textContent = '目前没有公开的激素浓度曲线。';
+                return;
+            }
+            if (
+                !['pg/mL', 'ng/dL'].includes(curve.unit) ||
+                !Array.isArray(curve.points) ||
+                curve.points.length < 2 ||
+                curve.points.length > 240 ||
+                !curve.points.every(
+                    point =>
+                        Array.isArray(point) &&
+                        point.length === 2 &&
+                        Number.isFinite(point[0]) &&
+                        point[0] >= 0 &&
+                        point[0] <= 336 &&
+                        Number.isFinite(point[1]) &&
+                        point[1] >= 0,
+                )
+            ) {
+                throw new Error('Public curve data is invalid');
+            }
+            renderPublicHrtCurve(container, curve);
+        } catch (error) {
+            console.error('加载公开激素浓度曲线失败：', error);
+            container.textContent = '暂时无法加载激素浓度曲线。';
+        }
+    }
+
+    function renderPublicHrtCurve(container, curve) {
+        const width = 320, height = 180, left = 42, right = 10, top = 14, bottom = 28;
+        const plotWidth = width - left - right, plotHeight = height - top - bottom;
+        const maximum = Math.max(...curve.points.map(point => point[1]), 1);
+        const roughStep = maximum / 4;
+        const magnitude = 10 ** Math.floor(Math.log10(roughStep));
+        const normalized = roughStep / magnitude;
+        const step = (normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10) * magnitude;
+        const yMax = Math.ceil(maximum / step) * step || 1;
+        const color = getComputedStyle(document.documentElement);
+        const primary = color.getPropertyValue('--md-primary').trim() || '#00696d';
+        const outline = color.getPropertyValue('--md-outline-variant').trim() || '#bec8c9';
+        const muted = color.getPropertyValue('--md-on-surface-variant').trim() || '#3f4949';
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', `近 14 天激素浓度变化曲线，单位 ${curve.unit}`);
+        const add = (name, attrs = {}, parent = svg) => {
+            const element = document.createElementNS('http://www.w3.org/2000/svg', name);
+            Object.entries(attrs).forEach(([key, value]) => element.setAttribute(key, String(value)));
+            parent.appendChild(element);
+            return element;
+        };
+        for (let index = 0; index <= 4; index++) {
+            const value = yMax * index / 4;
+            const y = top + plotHeight - plotHeight * index / 4;
+            add('line', { x1: left, y1: y, x2: width - right, y2: y, stroke: outline, 'stroke-width': 1 });
+            const label = add('text', { x: left - 6, y: y + 4, 'text-anchor': 'end', fill: muted });
+            label.textContent = Number(value.toPrecision(3)).toString();
+        }
+        add('line', {
+            x1: left,
+            y1: top + plotHeight,
+            x2: width - right,
+            y2: top + plotHeight,
+            stroke: outline,
+            'stroke-width': 1,
+        });
+        const path = curve.points.map(([hoursAgo, value], index) => {
+            const x = left + ((336 - hoursAgo) / 336) * plotWidth;
+            const y = top + plotHeight - (value / yMax) * plotHeight;
+            return `${index ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        add('path', {
+            d: path,
+            fill: 'none',
+            stroke: primary,
+            'stroke-width': 2.5,
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round',
+        });
+        const oldest = add('text', { x: left, y: height - 7, 'text-anchor': 'start', fill: muted });
+        oldest.textContent = '14 天前';
+        const current = add('text', { x: width - right, y: height - 7, 'text-anchor': 'end', fill: muted });
+        current.textContent = '现在';
+        const caption = document.createElement('p');
+        caption.className = 'public-curve-caption';
+        caption.textContent = `估算浓度（${curve.unit}）。仅展示曲线，不含用药记录；不构成医疗建议。`;
+        container.replaceChildren(svg, caption);
+    }
+
     
     const root = document.documentElement;
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -761,6 +859,7 @@
     }
 
     function init() {
+        void loadPublicHrtCurve();
         try {
             if (!location.hash || location.hash === '#') {
                 try { history.replaceState(null, '', location.pathname + location.search + '#/'); } catch (e) {}
