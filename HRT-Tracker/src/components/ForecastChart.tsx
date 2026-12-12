@@ -82,21 +82,21 @@ const ForecastChart: React.FC<{
           // chart-dot (the page colour). The target band is drawn in primary,
           // as on the Overview chart, so the two read as the same range.
           {
-              primary: '#df8f74',
-              second: '#838078',
-              grid: '#2c2a26',
-              axis: '#a7a49e',
-              faint: '#6b6860',
-              band: 'rgba(223,143,116,0.12)',
-              dot: '#181714',
+              primary: '#80d4d5',
+              second: '#899393',
+              grid: '#252b2b',
+              axis: '#bec8c9',
+              faint: '#899393',
+              band: 'rgba(128,212,213,0.12)',
+              dot: '#0e1515',
           }
         : {
-              primary: '#cc785c',
-              second: '#a7a49e',
-              grid: '#eeedea',
-              axis: '#6b6860',
-              faint: '#a7a49e',
-              band: 'rgba(204,120,92,0.1)',
+              primary: '#00696d',
+              second: '#6f7979',
+              grid: '#e3eaea',
+              axis: '#3f4949',
+              faint: '#899393',
+              band: 'rgba(0,105,109,0.1)',
               dot: '#ffffff',
           };
     const tone = (t: ChartLine['tone']) => (t === 'primary' ? c.primary : c.second);

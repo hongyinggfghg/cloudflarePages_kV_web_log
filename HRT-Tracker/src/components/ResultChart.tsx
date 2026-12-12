@@ -296,22 +296,22 @@ const ResultChart = ({
     // terracotta on a warm neutral grid, axis figures at text-muted strength.
     const c = isDarkMode
         ? {
-              primary: '#df8f74',
-              second: '#838078',
-              grid: '#2c2a26',
-              axis: '#a7a49e',
-              faint: '#6b6860',
-              dot: '#181714',
-              lab: '#facebd',
+              primary: '#80d4d5',
+              second: '#899393',
+              grid: '#252b2b',
+              axis: '#bec8c9',
+              faint: '#899393',
+              dot: '#0e1515',
+              lab: '#9cf1f2',
           }
         : {
-              primary: '#cc785c',
-              second: '#a7a49e',
-              grid: '#eeedea',
-              axis: '#6b6860',
-              faint: '#a7a49e',
+              primary: '#00696d',
+              second: '#6f7979',
+              grid: '#e3eaea',
+              axis: '#3f4949',
+              faint: '#899393',
               dot: '#ffffff',
-              lab: '#924833',
+              lab: '#004f51',
           };
 
     // Which series are relevant for the current mode / logged doses: total T

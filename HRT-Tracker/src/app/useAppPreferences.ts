@@ -72,7 +72,7 @@ export const useAppPreferences = (setLang: (lang: Lang) => void) => {
             // oklch() in this tag.
             document
                 .querySelectorAll('meta[name="theme-color"]')
-                .forEach(meta => meta.setAttribute('content', isDark ? '#181714' : '#ffffff'));
+                .forEach(meta => meta.setAttribute('content', isDark ? '#0e1515' : '#f5faf9'));
         };
 
         // Mono renders as light with a grayscale filter (see html.mono in index.css)

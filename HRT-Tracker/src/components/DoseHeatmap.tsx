@@ -70,8 +70,8 @@ const DoseHeatmap = ({
     // the four filled steps climb from a light tint to a deep burnt shade.
     const c = isDarkMode
         ? // heatmap-0…4 and chart-axis from the design tokens, as hex for SVG.
-          { empty: '#2c2a26', axis: '#a7a49e', ring: '#df8f74', levels: ['#4d271a', '#924833', '#cc785c', '#f0ad96'] }
-        : { empty: '#eeedea', axis: '#6b6860', ring: '#cc785c', levels: ['#fee7de', '#f0ad96', '#cc785c', '#924833'] };
+          { empty: '#252b2b', axis: '#bec8c9', ring: '#80d4d5', levels: ['#002021', '#004f51', '#00696d', '#80d4d5'] }
+        : { empty: '#e9efef', axis: '#3f4949', ring: '#00696d', levels: ['#eff5f4', '#cce8e9', '#80d4d5', '#00696d'] };
 
     // The plot is laid out in raw SVG units, so unlike the rest of the UI it
     // does not follow the root font size. Reading that size back keeps the
