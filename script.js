@@ -146,7 +146,7 @@
         current.textContent = '现在';
         const caption = document.createElement('p');
         caption.className = 'public-curve-caption';
-        caption.textContent = `估算浓度（${curve.unit}）。仅展示曲线，不含用药记录；不构成医疗建议。`;
+        caption.textContent = `估算浓度(${curve.unit})`;
         container.replaceChildren(svg, caption);
     }
 
