@@ -407,6 +407,7 @@
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     root.dataset.theme = localStorage.getItem('hy-blog-theme') ||
         (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    window.BlogHTML.syncHighlightTheme(root.dataset.theme);
 
     function syncThemeBtn() {
         const btn = document.getElementById('themeBtn');
@@ -419,6 +420,7 @@
     window.addEventListener('storage', e => {
         if (e.key !== 'hy-blog-theme' || (e.newValue !== 'light' && e.newValue !== 'dark')) return;
         root.dataset.theme = e.newValue;
+        window.BlogHTML.syncHighlightTheme(e.newValue);
         syncThemeBtn();
     });
     function handleThemeToggle(e) {
@@ -427,6 +429,7 @@
         const doSwitch = () => {
             root.dataset.theme = next;
             localStorage.setItem('hy-blog-theme', next);
+            window.BlogHTML.syncHighlightTheme(next);
             syncThemeBtn();
         };
         if (!document.startViewTransition || reducedMotion) { doSwitch(); return; }

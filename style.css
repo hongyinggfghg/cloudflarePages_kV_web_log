@@ -314,7 +314,11 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
   border-radius: 4px 18px 18px 4px; padding: 16px 22px; margin: 1.6em 0;
   color: var(--md-on-surface); font-weight: 500;
 }
-.prose code { font-family: var(--font-mono); font-size: .86em; background: var(--md-secondary-container); color: var(--md-on-secondary-container); padding: 2px 7px; border-radius: 6px; }
+.prose code:not(.hljs) {
+  font-family: var(--font-mono); font-size: .86em;
+  background: var(--md-secondary-container); color: var(--md-on-secondary-container);
+  padding: 2px 7px; border-radius: 6px;
+}
 .prose figure { margin: 1.8em 0; }
 .prose figure img { border-radius: 20px; width: 100%; }
 .prose figcaption { text-align: center; font-size: .78rem; color: var(--md-on-surface-variant); margin-top: 10px; }
@@ -327,7 +331,8 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
 .code-copy:hover { background: color-mix(in srgb, var(--md-primary) 10%, transparent); }
 .code-copy .msr { font-size: 15px; }
 .code-card pre { padding: 18px 20px; overflow-x: scroll; }
-.code-card pre code { background: none; color: var(--md-on-surface); padding: 0; font-size: .82rem; line-height: 1.75; }
+.code-card pre code { background: none; padding: 0; font-size: .82rem; line-height: 1.75; }
+.code-card pre code:not(.hljs) { color: var(--md-on-surface); }
 
 /* 目录 */
 .toc { position: sticky; top: 96px; background: var(--md-surface-container-low); border-radius: 20px; padding: 20px 14px; }

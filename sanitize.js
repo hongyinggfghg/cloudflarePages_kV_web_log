@@ -137,11 +137,20 @@
     });
   };
 
+  const syncHighlightTheme = theme => {
+    const dark = theme === 'dark';
+    const lightSheet = document.getElementById('hljs-theme-light');
+    const darkSheet = document.getElementById('hljs-theme-dark');
+    if (lightSheet) lightSheet.media = dark ? 'not all' : 'all';
+    if (darkSheet) darkSheet.media = dark ? 'all' : 'not all';
+  };
+
   window.BlogHTML = {
     esc,
     unescapeEntities,
     normalizeLang,
     plainCodeBlocks,
-    highlightCodeBlocks
+    highlightCodeBlocks,
+    syncHighlightTheme
   };
 })();

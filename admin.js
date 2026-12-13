@@ -18,17 +18,20 @@
   const root = document.documentElement;
   root.dataset.theme = localStorage.getItem('hy-blog-theme') ||
     (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  window.BlogHTML.syncHighlightTheme(root.dataset.theme);
   function syncTheme() {
     $('#themeBtn .msr').textContent = root.dataset.theme === 'dark' ? 'light_mode' : 'dark_mode';
   }
   window.addEventListener('storage', e => {
     if (e.key !== 'hy-blog-theme' || (e.newValue !== 'light' && e.newValue !== 'dark')) return;
     root.dataset.theme = e.newValue;
+    window.BlogHTML.syncHighlightTheme(e.newValue);
     syncTheme();
   });
   $('#themeBtn').addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     localStorage.setItem('hy-blog-theme', root.dataset.theme);
+    window.BlogHTML.syncHighlightTheme(root.dataset.theme);
     syncTheme();
   });
   syncTheme();

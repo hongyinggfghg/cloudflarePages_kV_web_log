@@ -488,7 +488,7 @@ body {
   font-weight: 600;
 }
 
-.prose code {
+.prose code:not(.hljs) {
   font-family: var(--font-mono);
   font-size: .85em;
   background: var(--md-secondary-container);
@@ -510,6 +510,10 @@ body {
   background: none;
   padding: 0;
   font-size: .8rem;
+}
+
+.prose pre code:not(.hljs) {
+  color: var(--md-on-surface);
 }
 
 .prose blockquote {
