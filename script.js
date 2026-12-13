@@ -97,13 +97,13 @@
             });
             const selectedCurves = settings.selected.map(id => curves.get(id)).filter(Boolean);
             if (!selectedCurves.length) {
-                container.textContent = '目前没有公开的激素浓度曲线。';
+                container.textContent = '目前没有公开的激素浓度曲线';
                 return;
             }
             renderPublicHrtCurves(container, selectedCurves);
         } catch (error) {
             console.error('加载公开激素浓度曲线失败：', error);
-            container.textContent = '暂时无法加载激素浓度曲线。';
+            container.textContent = '暂时无法加载激素浓度曲线';
         }
     }
 
@@ -215,7 +215,7 @@
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
         svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', `近 14 天药物浓度变化曲线，单位 ${unit}，从左侧 14 天前到右侧现在`);
+        svg.setAttribute('aria-label', `近 14 天药物浓度变化曲线 ${unit}`);
         svg.setAttribute('tabindex', '0');
         svg.setAttribute('class', 'public-curve-chart');
         const add = (name, attrs = {}, parent = svg) => {
