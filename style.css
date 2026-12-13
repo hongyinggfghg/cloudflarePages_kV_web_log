@@ -410,7 +410,7 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
 .tl-item b { display: block; color: var(--md-primary); font-size: .95rem; margin-bottom: 3px; }
 .tl-item p { font-size: .88rem; color: var(--md-on-surface-variant); }
 .tl-empty { font-size: .85rem; color: var(--md-on-surface-variant); padding-left: 2px; }
-.about-contact { display: flex; flex-direction: column; align-items: flex-start; margin-top: auto; }
+.about-contact { display: flex; flex-direction: column; align-items: flex-start; }
 .about-contact .btn { align-self: flex-start; }
 
 /* ---------------- 页脚 ---------------- */
