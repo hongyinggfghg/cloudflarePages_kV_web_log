@@ -399,9 +399,10 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
 .about-block > p { color: var(--md-on-surface-variant); font-size: .92rem; margin-bottom: 18px; }
 .about-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 20px; margin-top: 20px; }
 .about-column { display: flex; min-width: 0; flex-direction: column; gap: 20px; }
+.about-timeline { display: flex; flex: 1 1 auto; min-height: 0; flex-direction: column; }
 
 /* 时间线（数据来自 Workers KV） */
-.timeline-scroll { max-height: 420px; overflow-y: auto; padding-right: 6px; }
+.timeline-scroll { flex: 1 1 0; height: 0; min-height: 120px; overflow-y: auto; padding-right: 6px; }
 .timeline { position: relative; padding-left: 30px; }
 .timeline::before { content: ""; position: absolute; left: 8px; top: 8px; bottom: 8px; width: 2px; background: var(--md-outline-variant); border-radius: 2px; }
 .tl-item { position: relative; padding-bottom: 26px; }
@@ -492,6 +493,7 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
   .pi-excerpt { -webkit-line-clamp: 1; }
   .post-nav { grid-template-columns: 1fr; }
   .about-grid { grid-template-columns: 1fr; }
+  .about-columns { grid-template-columns: 1fr; }
   .about-intro { flex-direction: column; text-align: center; align-items: center; }
   .about-intro-text .aside-social { justify-content: center; }
   .tool-section { margin-top: 32px; }
