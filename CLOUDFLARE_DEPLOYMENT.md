@@ -52,12 +52,21 @@ npm run wrangler:migrate:remote
 | 类型 | Pages 变量名 | 资源 |
 | --- | --- | --- |
 | KV 命名空间 | `BLOG_KV` | `blog_kv` |
+| KV 命名空间 | `HRT_KV` | 独立创建的 HRT 曲线设置 namespace，例如 `hrt_curve_settings` |
 | KV 命名空间 | `log_01` | `log_01` |
 | D1 数据库 | `DB` | `hrt-tracker-prod`（ID：`1961f907-0670-4557-a640-e6725e6c0e88`）**示例ID不要填这个** |
 | R2 存储桶 | `AVATAR_BUCKET` | `hrt-tracker-avatars` |
 | R2 存储桶 | `IMG_R2` | `blog-img` |
 
-这些名称必须与代码读取的绑定名称一致；博客原有的 `BLOG_KV`、`log_01` 和 `IMG_R2` 绑定保持原样。
+
+
+创建 HRT 曲线设置 namespace：
+
+~~~~bash
+npx wrangler kv namespace create HRT_KV
+~~~~
+
+将命令返回的 namespace ID 绑定到 Pages 项目的 `HRT_KV`，并在 Production 与 Preview 环境分别配置。升级时，首次使用 `ADMIN_TOKEN` 连接管理页会把旧版 `BLOG_KV` 中的曲线选择设置迁移到 `HRT_KV`；确认管理页能读取设置后，可按需清理 `BLOG_KV` 中旧的 `public_hrt_curves` 键。
 
 ## Pages 环境变量与密钥
 

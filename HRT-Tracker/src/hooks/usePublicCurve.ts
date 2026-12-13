@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { HRTMode, SimulationResult } from '../../logic';
 import { apiRequest } from '../services/apiClient';
-import { buildPublicCurve } from '../services/publicCurve';
+import { buildPublicCurves } from '../services/publicCurve';
 
 interface PublicCurveStatus {
     enabled: boolean;
     occupied: boolean;
+    needsConsent: boolean;
 }
 
 interface UsePublicCurveOptions {
@@ -27,7 +28,11 @@ export const usePublicCurve = ({
     simulation,
     calibrationFn,
 }: UsePublicCurveOptions) => {
-    const [status, setStatus] = useState<PublicCurveStatus>({ enabled: false, occupied: false });
+    const [status, setStatus] = useState<PublicCurveStatus>({
+        enabled: false,
+        occupied: false,
+        needsConsent: false,
+    });
     const [loadedFor, setLoadedFor] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
     const [errorState, setErrorState] = useState<{ ownerKey: string; error: PublicCurveError | null } | null>(null);
@@ -35,7 +40,7 @@ export const usePublicCurve = ({
     const lastPublishedRef = useRef<string | null>(null);
     const writeQueueRef = useRef<Promise<void>>(Promise.resolve());
     const writeVersionRef = useRef(0);
-    const curve = useMemo(() => buildPublicCurve(simulation, mode, calibrationFn), [simulation, mode, calibrationFn]);
+    const curves = useMemo(() => buildPublicCurves(simulation, mode, calibrationFn), [simulation, mode, calibrationFn]);
     const ownerKey = token && userId ? `${userId}:${token}` : null;
     const isLoaded = ownerKey !== null && loadedFor === ownerKey;
     const error = ownerKey && errorState?.ownerKey === ownerKey ? errorState.error : null;
@@ -68,14 +73,14 @@ export const usePublicCurve = ({
     }, [token, userId]);
 
     const enable = useCallback(async () => {
-        if (!token || !isLoaded || !curve.points.length || status.occupied) return false;
+        if (!token || !isLoaded || !curves.length || status.occupied) return false;
         setSaving(true);
         if (ownerKey) setErrorState({ ownerKey, error: null });
         try {
-            await apiRequest(token, '/api/public-curve/publish', { method: 'PUT', body: curve });
-            lastPublishedRef.current = JSON.stringify(curve);
+            await apiRequest(token, '/api/public-curve/publish', { method: 'PUT', body: { curves } });
+            lastPublishedRef.current = JSON.stringify(curves);
             enabledRef.current = true;
-            setStatus({ enabled: true, occupied: false });
+            setStatus({ enabled: true, occupied: false, needsConsent: false });
             return true;
         } catch (requestError) {
             if (ownerKey) {
@@ -91,7 +96,7 @@ export const usePublicCurve = ({
         } finally {
             setSaving(false);
         }
-    }, [token, ownerKey, isLoaded, curve, status.occupied]);
+    }, [token, ownerKey, isLoaded, curves, status.occupied]);
 
     const disable = useCallback(async () => {
         if (!token || !isLoaded || !status.enabled) return false;
@@ -100,10 +105,10 @@ export const usePublicCurve = ({
         enabledRef.current = false;
         writeVersionRef.current++;
         try {
-            await writeQueueRef.current;
+            await writeQueueRef.current.catch(() => undefined);
             await apiRequest(token, '/api/public-curve/publish', { method: 'DELETE' });
             lastPublishedRef.current = null;
-            setStatus({ enabled: false, occupied: false });
+            setStatus({ enabled: false, occupied: false, needsConsent: false });
             return true;
         } catch {
             enabledRef.current = true;
@@ -115,8 +120,8 @@ export const usePublicCurve = ({
     }, [token, ownerKey, isLoaded, status.enabled]);
 
     useEffect(() => {
-        if (!token || !isLoaded || !ready || !status.enabled) return;
-        const serialized = JSON.stringify(curve);
+        if (!token || !isLoaded || !ready || !status.enabled || status.needsConsent) return;
+        const serialized = JSON.stringify(curves);
         if (serialized === lastPublishedRef.current) return;
 
         const version = ++writeVersionRef.current;
@@ -125,7 +130,7 @@ export const usePublicCurve = ({
                 .catch(() => undefined)
                 .then(async () => {
                     if (version !== writeVersionRef.current || !enabledRef.current) return;
-                    await apiRequest(token, '/api/public-curve/publish', { method: 'PUT', body: curve });
+                    await apiRequest(token, '/api/public-curve/publish', { method: 'PUT', body: { curves } });
                     if (version === writeVersionRef.current) {
                         lastPublishedRef.current = serialized;
                         if (ownerKey) setErrorState({ ownerKey, error: null });
@@ -139,14 +144,15 @@ export const usePublicCurve = ({
             });
         }, 800);
         return () => window.clearTimeout(timer);
-    }, [token, ownerKey, isLoaded, ready, status.enabled, curve]);
+    }, [token, ownerKey, isLoaded, ready, status.enabled, status.needsConsent, curves]);
 
     return {
         enabled: isLoaded && status.enabled,
         occupied: isLoaded && status.occupied,
+        needsConsent: isLoaded && status.needsConsent,
         loading: Boolean(token && !isLoaded && !error),
         saving,
-        hasCurve: curve.points.length > 1,
+        hasCurve: curves.some(curve => curve.points.length > 1),
         error,
         enable,
         disable,

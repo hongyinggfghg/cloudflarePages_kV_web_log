@@ -56,98 +56,350 @@
         const container = document.getElementById('publicHrtCurve');
         if (!container) return;
         try {
-            const response = await fetch('/hrt/api/public-curve', { headers: { Accept: 'application/json' } });
-            if (!response.ok) throw new Error(`Public curve request failed (${response.status})`);
-            const payload = await response.json();
-            const curve = payload?.curve;
-            if (!curve) {
+            const [curveResponse, settingsResponse] = await Promise.all([
+                fetch('/hrt/api/public-curve', { headers: { Accept: 'application/json' }, cache: 'no-store' }),
+                fetch('/api/public-hrt-curves', { headers: { Accept: 'application/json' }, cache: 'no-store' }),
+            ]);
+            if (!curveResponse.ok) throw new Error(`Public curve request failed (${curveResponse.status})`);
+            if (!settingsResponse.ok) throw new Error(`Public curve settings failed (${settingsResponse.status})`);
+            const [payload, settings] = await Promise.all([curveResponse.json(), settingsResponse.json()]);
+            if (
+                !Array.isArray(payload?.curves) ||
+                !Array.isArray(settings?.available) ||
+                !Array.isArray(settings?.selected)
+            ) {
+                throw new Error('Public curve response is invalid');
+            }
+            const catalog = new Map(settings.available.map(curve => [curve.id, curve]));
+            const curves = new Map();
+            payload.curves.forEach(curve => {
+                const definition = catalog.get(curve?.id);
+                if (
+                    !definition ||
+                    curve.unit !== definition.unit ||
+                    !Array.isArray(curve.points) ||
+                    curve.points.length < 2 ||
+                    curve.points.length > 240 ||
+                    !curve.points.every(
+                        point =>
+                            Array.isArray(point) &&
+                            point.length === 2 &&
+                            Number.isFinite(point[0]) &&
+                            point[0] >= 0 &&
+                            point[0] <= 336 &&
+                            Number.isFinite(point[1]) &&
+                            point[1] >= 0,
+                    )
+                ) {
+                    throw new Error('Public curve data is invalid');
+                }
+                curves.set(curve.id, { ...curve, label: definition.label });
+            });
+            const selectedCurves = settings.selected.map(id => curves.get(id)).filter(Boolean);
+            if (!selectedCurves.length) {
                 container.textContent = '目前没有公开的激素浓度曲线。';
                 return;
             }
-            if (
-                !['pg/mL', 'ng/dL'].includes(curve.unit) ||
-                !Array.isArray(curve.points) ||
-                curve.points.length < 2 ||
-                curve.points.length > 240 ||
-                !curve.points.every(
-                    point =>
-                        Array.isArray(point) &&
-                        point.length === 2 &&
-                        Number.isFinite(point[0]) &&
-                        point[0] >= 0 &&
-                        point[0] <= 336 &&
-                        Number.isFinite(point[1]) &&
-                        point[1] >= 0,
-                )
-            ) {
-                throw new Error('Public curve data is invalid');
-            }
-            renderPublicHrtCurve(container, curve);
+            renderPublicHrtCurves(container, selectedCurves);
         } catch (error) {
             console.error('加载公开激素浓度曲线失败：', error);
             container.textContent = '暂时无法加载激素浓度曲线。';
         }
     }
 
-    function renderPublicHrtCurve(container, curve) {
-        const width = 320, height = 180, left = 42, right = 10, top = 14, bottom = 28;
+    function renderPublicHrtCurves(container, curves) {
+        const groups = new Map();
+        curves.forEach(curve => {
+            if (!groups.has(curve.unit)) groups.set(curve.unit, []);
+            groups.get(curve.unit).push(curve);
+        });
+        const sections = [];
+        groups.forEach((unitCurves, unit) => {
+            const section = document.createElement('section');
+            section.className = 'public-curve-group';
+            const title = document.createElement('p');
+            title.className = 'public-curve-unit';
+            title.textContent = `浓度（${unit}）`;
+            section.append(title, createPublicHrtChart(unitCurves, unit));
+            const legend = document.createElement('div');
+            legend.className = 'public-curve-legend';
+            unitCurves.forEach((curve, index) => {
+                const item = document.createElement('span');
+                item.className = 'public-curve-legend-item';
+                const swatch = document.createElement('span');
+                swatch.className = 'public-curve-legend-swatch';
+                swatch.style.backgroundColor = publicCurveColor(index);
+                const label = document.createElement('span');
+                label.textContent = curve.label;
+                item.append(swatch, label);
+                legend.append(item);
+            });
+            section.append(legend);
+            sections.push(section);
+        });
+        const caption = document.createElement('p');
+        caption.className = 'public-curve-caption';
+        caption.textContent = '估算浓度 ';
+        container.replaceChildren(...sections, caption);
+    }
+
+    function publicCurveColor(index) {
+        return `var(--hrt-chart-line-${index % 8})`;
+    }
+
+    function monotoneChartPath(points) {
+        if (points.length < 2) return '';
+        const slopes = [];
+        for (let i = 0; i < points.length - 1; i++) {
+            const dx = points[i + 1][0] - points[i][0];
+            slopes.push(dx ? (points[i + 1][1] - points[i][1]) / dx : 0);
+        }
+        const tangents = new Array(points.length);
+        tangents[0] = slopes[0];
+        tangents[points.length - 1] = slopes[slopes.length - 1];
+        for (let i = 1; i < points.length - 1; i++) {
+            tangents[i] =
+                slopes[i - 1] === 0 || slopes[i] === 0 || (slopes[i - 1] < 0) !== (slopes[i] < 0)
+                    ? 0
+                    : (slopes[i - 1] + slopes[i]) / 2;
+        }
+        for (let i = 0; i < slopes.length; i++) {
+            if (slopes[i] === 0) {
+                tangents[i] = 0;
+                tangents[i + 1] = 0;
+                continue;
+            }
+            const a = tangents[i] / slopes[i];
+            const b = tangents[i + 1] / slopes[i];
+            const magnitude = a * a + b * b;
+            if (magnitude > 9) {
+                const scale = 3 / Math.sqrt(magnitude);
+                tangents[i] *= scale;
+                tangents[i + 1] *= scale;
+            }
+        }
+        let path = `M${points[0][0].toFixed(1)} ${points[0][1].toFixed(1)}`;
+        for (let i = 0; i < slopes.length; i++) {
+            const dx = (points[i + 1][0] - points[i][0]) / 3;
+            path += `C${(points[i][0] + dx).toFixed(1)} ${(points[i][1] + tangents[i] * dx).toFixed(1)} `;
+            path += `${(points[i + 1][0] - dx).toFixed(1)} ${(points[i + 1][1] - tangents[i + 1] * dx).toFixed(1)} `;
+            path += `${points[i + 1][0].toFixed(1)} ${points[i + 1][1].toFixed(1)}`;
+        }
+        return path;
+    }
+
+    function curveValueAt(curve, hoursAgo) {
+        const points = [...curve.points].sort((a, b) => a[0] - b[0]);
+        if (hoursAgo <= points[0][0]) return points[0][1];
+        if (hoursAgo >= points[points.length - 1][0]) return points[points.length - 1][1];
+        let low = 0, high = points.length - 1;
+        while (high - low > 1) {
+            const middle = Math.floor((low + high) / 2);
+            if (points[middle][0] <= hoursAgo) low = middle;
+            else high = middle;
+        }
+        const portion = (hoursAgo - points[low][0]) / (points[high][0] - points[low][0]);
+        return points[low][1] + portion * (points[high][1] - points[low][1]);
+    }
+
+    function createPublicHrtChart(curves, unit) {
+        const width = 360, height = 224, left = 48, right = 12, top = 18, bottom = 30;
         const plotWidth = width - left - right, plotHeight = height - top - bottom;
-        const maximum = Math.max(...curve.points.map(point => point[1]), 1);
-        const roughStep = maximum / 4;
+        const maximum = Math.max(...curves.flatMap(curve => curve.points.map(point => point[1])), 0);
+        const paddedMax = (maximum || 1) * 1.12;
+        const roughStep = paddedMax / 4;
         const magnitude = 10 ** Math.floor(Math.log10(roughStep));
         const normalized = roughStep / magnitude;
-        const step = (normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10) * magnitude;
-        const yMax = Math.ceil(maximum / step) * step || 1;
-        const color = getComputedStyle(document.documentElement);
-        const primary = color.getPropertyValue('--md-primary').trim() || '#00696d';
-        const outline = color.getPropertyValue('--md-outline-variant').trim() || '#bec8c9';
-        const muted = color.getPropertyValue('--md-on-surface-variant').trim() || '#3f4949';
+        const step = (normalized < 1.5 ? 1 : normalized < 3 ? 2 : normalized < 7 ? 5 : 10) * magnitude;
+        const yMax = Math.ceil(paddedMax / step) * step || 1;
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
         svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', `近 14 天激素浓度变化曲线，单位 ${curve.unit}`);
+        svg.setAttribute('aria-label', `近 14 天药物浓度变化曲线，单位 ${unit}，从左侧 14 天前到右侧现在`);
+        svg.setAttribute('tabindex', '0');
+        svg.setAttribute('class', 'public-curve-chart');
         const add = (name, attrs = {}, parent = svg) => {
             const element = document.createElementNS('http://www.w3.org/2000/svg', name);
             Object.entries(attrs).forEach(([key, value]) => element.setAttribute(key, String(value)));
             parent.appendChild(element);
             return element;
         };
+        const yFor = value => top + plotHeight - (value / yMax) * plotHeight;
+        const xFor = hoursAgo => left + ((336 - hoursAgo) / 336) * plotWidth;
+        const xTicks = [
+            { hoursAgo: 336, label: '14 天前', anchor: 'start' },
+            { hoursAgo: 168, label: '7 天前', anchor: 'middle' },
+            { hoursAgo: 0, label: '现在', anchor: 'end' },
+        ];
         for (let index = 0; index <= 4; index++) {
             const value = yMax * index / 4;
-            const y = top + plotHeight - plotHeight * index / 4;
-            add('line', { x1: left, y1: y, x2: width - right, y2: y, stroke: outline, 'stroke-width': 1 });
-            const label = add('text', { x: left - 6, y: y + 4, 'text-anchor': 'end', fill: muted });
+            const y = yFor(value);
+            add('line', { x1: left, y1: y, x2: width - right, y2: y, class: 'public-chart-grid' });
+            const label = add('text', { x: left - 8, y: y + 4, 'text-anchor': 'end', class: 'public-chart-axis' });
             label.textContent = Number(value.toPrecision(3)).toString();
         }
+        xTicks.forEach(({ hoursAgo, label: text, anchor }) => {
+            const x = xFor(hoursAgo);
+            add('line', {
+                x1: x,
+                y1: top,
+                x2: x,
+                y2: top + plotHeight,
+                class: 'public-chart-grid public-chart-grid-vertical',
+            });
+            const tickLabel = add('text', {
+                x: xFor(hoursAgo),
+                y: height - 7,
+                'text-anchor': anchor,
+                class: 'public-chart-axis',
+            });
+            tickLabel.textContent = text;
+        });
         add('line', {
             x1: left,
             y1: top + plotHeight,
             x2: width - right,
             y2: top + plotHeight,
-            stroke: outline,
-            'stroke-width': 1,
+            class: 'public-chart-axis-line',
         });
-        const path = curve.points.map(([hoursAgo, value], index) => {
-            const x = left + ((336 - hoursAgo) / 336) * plotWidth;
-            const y = top + plotHeight - (value / yMax) * plotHeight;
-            return `${index ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`;
-        }).join(' ');
-        add('path', {
-            d: path,
-            fill: 'none',
-            stroke: primary,
-            'stroke-width': 2.5,
-            'stroke-linecap': 'round',
-            'stroke-linejoin': 'round',
+        curves.forEach((curve, curveIndex) => {
+            const orderedPoints = [...curve.points]
+                .sort((a, b) => b[0] - a[0])
+                .map(([hoursAgo, value]) => [xFor(hoursAgo), yFor(value)]);
+            add('path', {
+                d: monotoneChartPath(orderedPoints),
+                fill: 'none',
+                stroke: publicCurveColor(curveIndex),
+                'stroke-width': 2,
+                'stroke-linecap': 'round',
+                'stroke-linejoin': 'round',
+                class: 'public-curve-line',
+            });
         });
-        const oldest = add('text', { x: left, y: height - 7, 'text-anchor': 'start', fill: muted });
-        oldest.textContent = '14 天前';
-        const current = add('text', { x: width - right, y: height - 7, 'text-anchor': 'end', fill: muted });
-        current.textContent = '现在';
-        const caption = document.createElement('p');
-        caption.className = 'public-curve-caption';
-        caption.textContent = `估算浓度(${curve.unit})`;
-        container.replaceChildren(svg, caption);
+        const hoverLine = add('line', {
+            x1: left,
+            x2: left,
+            y1: top,
+            y2: top + plotHeight,
+            class: 'public-chart-hover-line',
+            visibility: 'hidden',
+        });
+        const markers = curves.map((curve, index) =>
+            add('circle', {
+                r: 4,
+                fill: publicCurveColor(index),
+                stroke: 'var(--md-surface)',
+                'stroke-width': 2,
+                class: 'public-chart-hover-dot',
+                visibility: 'hidden',
+            }),
+        );
+        const hitArea = add('rect', {
+            x: left,
+            y: top,
+            width: plotWidth,
+            height: plotHeight,
+            fill: 'transparent',
+            'pointer-events': 'all',
+            class: 'public-chart-hit-area',
+        });
+        const wrapper = document.createElement('div');
+        wrapper.className = 'public-curve-plot';
+        wrapper.append(svg);
+        const tooltip = document.createElement('div');
+        tooltip.className = 'public-chart-tooltip';
+        tooltip.setAttribute('role', 'status');
+        tooltip.setAttribute('aria-live', 'polite');
+        tooltip.hidden = true;
+        wrapper.append(tooltip);
+
+        const showAt = clientX => {
+            const rect = svg.getBoundingClientRect();
+            if (!rect.width) return;
+            const svgX = ((clientX - rect.left) / rect.width) * width;
+            const clampedX = Math.max(left, Math.min(width - right, svgX));
+            const hoursAgo = 336 * (1 - (clampedX - left) / plotWidth);
+            const x = xFor(hoursAgo);
+            hoverLine.setAttribute('x1', String(x));
+            hoverLine.setAttribute('x2', String(x));
+            hoverLine.setAttribute('visibility', 'visible');
+            const tooltipRows = [];
+            curves.forEach((curve, index) => {
+                const value = curveValueAt(curve, hoursAgo);
+                markers[index].setAttribute('cx', String(x));
+                markers[index].setAttribute('cy', String(yFor(value)));
+                markers[index].setAttribute('visibility', 'visible');
+                tooltipRows.push({ curve, value, color: publicCurveColor(index) });
+            });
+            const daysAgo = hoursAgo / 24;
+            const time = daysAgo < 0.05 ? '现在' : `${daysAgo.toFixed(daysAgo < 1 ? 1 : 0)} 天前`;
+            tooltip.replaceChildren();
+            const timeLabel = document.createElement('div');
+            timeLabel.className = 'public-chart-tooltip-time';
+            timeLabel.textContent = time;
+            tooltip.append(timeLabel);
+            tooltipRows.forEach(row => {
+                const line = document.createElement('div');
+                line.className = 'public-chart-tooltip-row';
+                const swatch = document.createElement('span');
+                swatch.className = 'public-curve-legend-swatch';
+                swatch.style.backgroundColor = row.color;
+                const label = document.createElement('span');
+                label.className = 'public-chart-tooltip-label';
+                label.textContent = row.curve.label;
+                const value = document.createElement('strong');
+                value.textContent = Number(row.value.toPrecision(4)).toString();
+                line.append(swatch, label, value);
+                tooltip.append(line);
+            });
+            tooltip.hidden = false;
+            const wrapperRect = wrapper.getBoundingClientRect();
+            const tipWidth = tooltip.offsetWidth;
+            const pointerX = clientX - wrapperRect.left;
+            const tipLeft = Math.max(4, Math.min(wrapperRect.width - tipWidth - 4, pointerX + 10));
+            tooltip.style.left = `${tipLeft}px`;
+        };
+        const hide = () => {
+            hoverLine.setAttribute('visibility', 'hidden');
+            markers.forEach(marker => marker.setAttribute('visibility', 'hidden'));
+            tooltip.hidden = true;
+        };
+        hitArea.addEventListener('pointermove', event => {
+            if (event.pointerType === 'touch') return;
+            showAt(event.clientX);
+        });
+        hitArea.addEventListener('pointerup', event => {
+            if (event.pointerType !== 'mouse') showAt(event.clientX);
+        });
+        hitArea.addEventListener('pointercancel', hide);
+        svg.addEventListener('pointerleave', event => {
+            if (event.pointerType === 'mouse') hide();
+        });
+        const dismissTooltip = event => {
+            if (!wrapper.contains(event.target)) {
+                hide();
+                window.removeEventListener('pointerdown', dismissTooltip, true);
+            }
+        };
+        wrapper.addEventListener('pointerup', event => {
+            if (event.pointerType !== 'mouse') {
+                window.removeEventListener('pointerdown', dismissTooltip, true);
+                window.addEventListener('pointerdown', dismissTooltip, true);
+            }
+        });
+        svg.addEventListener('keydown', event => {
+            if (event.key === 'Escape') hide();
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                const rect = svg.getBoundingClientRect();
+                const current = tooltip.hidden
+                    ? event.key === 'ArrowRight' ? left : width - right
+                    : Number(hoverLine.getAttribute('x1'));
+                const next = Math.max(left, Math.min(width - right, current + (event.key === 'ArrowRight' ? 8 : -8)));
+                showAt(rect.left + (next / width) * rect.width);
+            }
+        });
+        return wrapper;
     }
 
     

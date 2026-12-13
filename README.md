@@ -35,7 +35,7 @@
 浏览器
  ├── 静态页面：index.html / style.css / script.js / admin.html  ← Cloudflare Pages
  │
- ├── 博客数据接口（functions/api/） ──► Workers KV (绑定名: BLOG_KV)
+ ├── 博客数据接口（functions/api/） ──► Workers KV (BLOG_KV / HRT_KV)
  │    ├── GET    /api/posts             ├─ 键 posts    : 文章 JSON 数组
  │    ├── POST   /api/post              └─ 键 timeline : 时间线 JSON 数组
  │    ├── DELETE /api/post?id=xxx
@@ -82,10 +82,12 @@
 ### 1. 创建存储资源
 
 1. **Workers KV（必选）**  
-   在 Cloudflare Dashboard 进入 **Workers & Pages → KV → Create namespace**，创建命名空间（如 `BLOG_KV`）：
+   在 Cloudflare Dashboard 进入 **Workers & Pages → KV → Create namespace**，分别创建博客数据和 HRT 曲线设置命名空间：
    ```bash
    npx wrangler kv namespace create BLOG_KV
+   npx wrangler kv namespace create HRT_KV
    ```
+   `BLOG_KV` 保存文章与时间线；`HRT_KV` 单独保存首页公开显示的 HRT 曲线选择，不要将两个绑定指向同一命名空间。
 2. **R2 存储桶（可选）**  
    若需要使用内置图床，进入 **R2 → Create bucket** 创建桶（如 `blog-img`）：
    ```bash
@@ -111,6 +113,7 @@
 | 类型 | 变量名 | 必填 | 说明 |
 |---|---|:---:|---|
 | KV namespace binding | `BLOG_KV` | ✅ | 绑定第 1 步创建的 KV 命名空间 |
+| KV namespace binding | `HRT_KV` | ✅ | 绑定第 1 步创建的独立 HRT 曲线设置命名空间 |
 | R2 bucket binding | `IMG_R2` | 可选 | 绑定第 1 步创建的 R2 存储桶（启用图床时必填） |
 | Environment variable | `ADMIN_TOKEN` | ✅ | 后台管理与写接口鉴权密码（建议设为高强度随机串） |
 | Environment variable | `IMG_CDN_URL` | 可选 | 绑定到 R2 桶的自定义域名（如 `https://img.example.com`），不填则默认走本站 `/images/` |
@@ -122,8 +125,10 @@
 使用 Wrangler 在本地同时模拟 Pages 静态资源、Functions、KV 与 R2：
 
 ```bash
-npx wrangler pages dev . --kv BLOG_KV --r2 IMG_R2 --binding ADMIN_TOKEN=your-local-password
+npx wrangler pages dev . --kv BLOG_KV --kv HRT_KV --r2 IMG_R2 --binding ADMIN_TOKEN=your-local-password
 ```
+
+若升级前曾在 `BLOG_KV` 保存 HRT 曲线选择，首次使用带有 `ADMIN_TOKEN` 的管理页连接时会将该设置迁移到 `HRT_KV`；博客文章和时间线仍留在 `BLOG_KV`。
 
 也可以直接双击打开 `index.html`（`file://` 协议），前端会自动跳过接口请求并展示 `script.js` 中的内置演示文章。
 

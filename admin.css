@@ -102,6 +102,27 @@ body {
   margin-top: 18px;
 }
 
+.hrt-curve-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px 18px;
+  margin-top: 16px;
+}
+
+.hrt-curve-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  color: var(--md-on-surface);
+  font-size: .85rem;
+}
+
+.hrt-curve-option input { accent-color: var(--md-primary); }
+
+.hrt-settings-card .side-head { align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+.hrt-settings-card .side-desc { margin-top: 4px; }
+
 .main-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;

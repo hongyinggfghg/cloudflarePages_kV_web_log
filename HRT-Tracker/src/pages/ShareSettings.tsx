@@ -277,9 +277,11 @@ const ShareSettings: React.FC<ShareSettingsProps> = ({
                                 ? copy.publicCurveLoading
                                 : publicCurve.occupied
                                   ? copy.publicCurveOccupied
-                                  : publicCurve.enabled
-                                    ? copy.publicCurveEnabled
-                                    : copy.publicCurveDisabled}
+                                  : publicCurve.needsConsent
+                                    ? copy.publicCurveNeedsConsent
+                                      : publicCurve.enabled
+                                        ? copy.publicCurveEnabled
+                                        : copy.publicCurveDisabled}
                         </div>
                         <Switch
                             checked={publicCurve.enabled}

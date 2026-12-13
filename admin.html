@@ -61,6 +61,20 @@
       </div>
     </section>
 
+    <section class="card hrt-settings-card">
+      <div class="side-head">
+        <div>
+          <h2 class="card-title" style="margin-bottom:4px"><span class="msr">monitoring</span>HRT Tracker 药物曲线</h2>
+          <p class="side-desc">选择首页 HRT 卡片展示的曲线。选项仅包含 Tracker 当前可计算的浓度；保存设置需要上方的 ADMIN_TOKEN。</p>
+        </div>
+        <button class="btn btn-tonal" id="hrtCurveSaveBtn" type="button" disabled><span class="msr">save</span>保存曲线设置</button>
+      </div>
+      <div class="hrt-curve-options" id="hrtCurveOptions" aria-live="polite">
+        <p class="placeholder">连接后读取曲线设置</p>
+      </div>
+      <p class="side-desc" id="hrtCurveStatus" role="status" aria-live="polite"></p>
+    </section>
+
     <div class="main-grid">
 
       <!-- ============ 左：文章编辑器 ============ -->

@@ -80,9 +80,74 @@
     return data;
   }
   const fetchPosts = () => fetchJSON(base() + '/api/admin/posts?t=' + Date.now(), { headers: { 'X-Admin-Token': token() } });
+  const hrtCurveSettingsUrl = () => base() + '/api/public-hrt-curves';
 
 
   let posts = [];
+  async function loadHrtCurveSettings() {
+    const box = $('#hrtCurveOptions');
+    const status = $('#hrtCurveStatus');
+    const saveBtn = $('#hrtCurveSaveBtn');
+    saveBtn.disabled = true;
+    status.textContent = '正在读取曲线设置…';
+    try {
+      const settings = await fetchJSON(hrtCurveSettingsUrl() + '?t=' + Date.now(), {
+        headers: { 'X-Admin-Token': token() }
+      });
+      if (!Array.isArray(settings.available) || !Array.isArray(settings.selected)) {
+        throw new Error('曲线设置返回格式无效');
+      }
+      box.replaceChildren();
+      settings.available.forEach(curve => {
+        if (!curve || typeof curve.id !== 'string' || typeof curve.label !== 'string' || typeof curve.unit !== 'string') return;
+        const label = document.createElement('label');
+        label.className = 'hrt-curve-option';
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.name = 'publicHrtCurve';
+        input.value = curve.id;
+        input.checked = settings.selected.includes(curve.id);
+        const text = document.createElement('span');
+        text.textContent = `${curve.label}（${curve.unit}）`;
+        label.append(input, text);
+        box.append(label);
+      });
+      saveBtn.disabled = box.querySelectorAll('input[type="checkbox"]').length === 0;
+      status.textContent = '勾选一项或多项后保存；首页将按单位分图，时间由左向右为 14 天前至现在。';
+    } catch (error) {
+      box.textContent = '无法读取 HRT 曲线设置。请确认 ADMIN_TOKEN、BLOG_KV 和部署状态。';
+      status.textContent = error.message || '读取失败';
+      msg('err', '读取 HRT 曲线设置失败：' + (error.message || '请求错误'));
+    }
+  }
+
+  $('#hrtCurveSaveBtn').addEventListener('click', async () => {
+    const saveBtn = $('#hrtCurveSaveBtn');
+    const status = $('#hrtCurveStatus');
+    const selected = Array.from(document.querySelectorAll('#hrtCurveOptions input[name="publicHrtCurve"]:checked'))
+      .map(input => input.value);
+    if (!selected.length) {
+      status.textContent = '请至少选择一条曲线。';
+      return;
+    }
+    saveBtn.disabled = true;
+    status.textContent = '正在保存…';
+    try {
+      await fetchJSON(hrtCurveSettingsUrl(), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token() },
+        body: JSON.stringify({ selected })
+      });
+      status.textContent = '曲线设置已保存。';
+      msg('ok', 'HRT 曲线展示设置已保存');
+    } catch (error) {
+      status.textContent = error.message || '保存失败';
+      msg('err', '保存 HRT 曲线设置失败：' + (error.message || '请求错误'));
+    } finally {
+      saveBtn.disabled = false;
+    }
+  });
+
   async function testAndLoad(silent) {
     if (!base()) { conn('请填写 API 地址', 'cloud_off', 'err'); return false; }
     if (!token()) { conn('请填写发布密码', 'key', 'err'); return false; }
@@ -91,6 +156,7 @@
       conn(`已连接 · 云端 ${posts.length} 篇文章`, 'cloud_done', 'ok');
       renderCloud();
       loadImages();
+      void loadHrtCurveSettings();
       return true;
     } catch (e) {
       conn('连接失败', 'cloud_off', 'err');

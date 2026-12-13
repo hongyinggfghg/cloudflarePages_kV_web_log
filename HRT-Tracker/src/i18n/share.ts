@@ -7,6 +7,7 @@ export interface ShareCopy {
     publicCurveTitle: string;
     publicCurveDescription: string;
     publicCurveDisclosure: string;
+    publicCurveNeedsConsent: string;
     publicCurveEnable: string;
     publicCurveDisable: string;
     publicCurveEnabled: string;
@@ -85,16 +86,18 @@ const en: ShareCopy = {
     modalDescription: 'Create a read-only snapshot of your dosage chart and history.',
     publicCurveTitle: 'Publish current curve',
     publicCurveDescription:
-        'Keep a public, rolling 14-day concentration curve on the blog. It refreshes while HRT Tracker is open and your account data is ready.',
+        'Keep public, rolling 14-day concentration curves on the blog. They refresh while HRT Tracker is open and your account data is ready.',
     publicCurveDisclosure:
-        'Anyone can view this curve while publishing is on. Only relative time and concentration samples are shared; dose records, exact dates, lab results, weight, and account details are not.',
+        'Anyone can fetch all published curves while sharing is on, including curves hidden from the blog display. Available modelled curves include estradiol, testosterone, CPA, and bicalutamide. Only relative time and concentration samples are shared; dose records, exact dates, lab results, weight, and account details are not.',
+    publicCurveNeedsConsent:
+        'Your earlier sharing setting is still on, but the published data scope has expanded. Stop and restart publishing to approve syncing the available curves.',
     publicCurveEnable: 'Publish curve',
     publicCurveDisable: 'Stop publishing',
     publicCurveEnabled: 'Publicly visible · updates while Tracker is open',
     publicCurveDisabled: 'Not published',
     publicCurveLoading: 'Checking publishing status…',
     publicCurveSaving: 'Updating public curve…',
-    publicCurveNoData: 'Log doses in the current HRT mode before publishing a curve.',
+    publicCurveNoData: 'Log doses before publishing a curve.',
     publicCurveUnavailable: 'Could not check the publishing status. Please retry later.',
     publicCurveError: 'Could not update the public curve. Please retry.',
     publicCurveOccupied: 'Another account currently manages the blog’s public curve.',
@@ -174,16 +177,17 @@ const copy: Record<Lang, ShareCopy> = {
         modalTitle: '分享用药详情',
         modalDescription: '创建一个仅可查看的快照，包含您的剂量图表和用药记录。',
         publicCurveTitle: '公开当前曲线',
-        publicCurveDescription: '在博客展示滚动更新的近 14 天激素浓度曲线。Tracker 打开且账户数据就绪时会自动更新。',
+        publicCurveDescription: '在博客展示滚动更新的近 14 天浓度曲线。Tracker 打开且账户数据就绪时会自动更新。',
         publicCurveDisclosure:
-            '开启后，任何人都可以查看此曲线。只公开相对时间和浓度样本；不公开用药记录、具体日期、检查结果、体重或账户资料。',
+            '开启后，任何人都可以获取所有已发布曲线，即使某些曲线未选在博客显示。可用模型曲线包括雌二醇、睾酮、醋酸环丙孕酮（CPA）和比卡鲁胺。只公开相对时间和浓度样本；不公开用药记录、具体日期、检查结果、体重或账户资料。',
+        publicCurveNeedsConsent: '先前的公开设置仍有效，但公开数据范围已扩大。请先停止公开再重新开启，以确认同步这些曲线。',
         publicCurveEnable: '公开曲线',
         publicCurveDisable: '停止公开',
         publicCurveEnabled: '已公开 · Tracker 打开时自动更新',
         publicCurveDisabled: '未公开',
         publicCurveLoading: '正在检查公开状态…',
         publicCurveSaving: '正在更新公开曲线…',
-        publicCurveNoData: '请先在当前 HRT 模式下记录用药，再公开曲线。',
+        publicCurveNoData: '请先记录用药，再公开曲线。',
         publicCurveUnavailable: '无法检查公开状态，请稍后重试。',
         publicCurveError: '无法更新公开曲线，请重试。',
         publicCurveOccupied: '博客的公开曲线目前由另一个账户管理。',
@@ -256,16 +260,17 @@ const copy: Record<Lang, ShareCopy> = {
         modalTitle: '分享用藥詳情',
         modalDescription: '建立一個僅供檢視的快照，包含劑量圖表與用藥紀錄。',
         publicCurveTitle: '公開目前曲線',
-        publicCurveDescription: '在部落格展示滾動更新的近 14 天激素濃度曲線。Tracker 開啟且帳戶資料就緒時會自動更新。',
+        publicCurveDescription: '在部落格展示滾動更新的近 14 天濃度曲線。Tracker 開啟且帳戶資料就緒時會自動更新。',
         publicCurveDisclosure:
-            '開啟後，任何人都可以查看此曲線。只公開相對時間和濃度樣本；不公開用藥紀錄、具體日期、檢查結果、體重或帳戶資料。',
+            '開啟後，任何人都可以取得所有已發布曲線，即使部分曲線未選在部落格顯示。可用模型曲線包括雌二醇、睪固酮、醋酸環丙孕酮（CPA）和比卡魯胺。只公開相對時間和濃度樣本；不公開用藥紀錄、具體日期、檢查結果、體重或帳戶資料。',
+        publicCurveNeedsConsent: '先前的公開設定仍有效，但公開資料範圍已擴大。請先停止公開再重新開啟，以確認同步這些曲線。',
         publicCurveEnable: '公開曲線',
         publicCurveDisable: '停止公開',
         publicCurveEnabled: '已公開 · Tracker 開啟時自動更新',
         publicCurveDisabled: '未公開',
         publicCurveLoading: '正在檢查公開狀態…',
         publicCurveSaving: '正在更新公開曲線…',
-        publicCurveNoData: '請先在目前 HRT 模式下記錄用藥，再公開曲線。',
+        publicCurveNoData: '請先記錄用藥，再公開曲線。',
         publicCurveUnavailable: '無法檢查公開狀態，請稍後再試。',
         publicCurveError: '無法更新公開曲線，請再試一次。',
         publicCurveOccupied: '部落格的公開曲線目前由另一個帳戶管理。',
@@ -338,16 +343,17 @@ const copy: Record<Lang, ShareCopy> = {
         modalTitle: '分享用藥詳情',
         modalDescription: '建立一個只可以睇嘅快照，包含劑量圖表同用藥紀錄。',
         publicCurveTitle: '公開目前曲線',
-        publicCurveDescription: '喺博客展示滾動更新嘅近 14 日激素濃度曲線。Tracker 開住而且帳戶資料準備好時會自動更新。',
+        publicCurveDescription: '喺博客展示滾動更新嘅近 14 日濃度曲線。Tracker 開住而且帳戶資料準備好時會自動更新。',
         publicCurveDisclosure:
-            '開啟後，任何人都可以睇呢條曲線。只會公開相對時間同濃度樣本；唔會公開用藥紀錄、具體日期、檢查結果、體重或者帳戶資料。',
+            '開啟後，任何人都可以取得所有已發布曲線，即使有曲線冇喺博客顯示。可用模型曲線包括雌二醇、睪酮、醋酸環丙孕酮（CPA）同比卡魯胺。只會公開相對時間同濃度樣本；唔會公開用藥紀錄、具體日期、檢查結果、體重或者帳戶資料。',
+        publicCurveNeedsConsent: '之前嘅公開設定仲有效，但公開資料範圍已擴大。請先停止公開再重新開啟，確認同步呢啲曲線。',
         publicCurveEnable: '公開曲線',
         publicCurveDisable: '停止公開',
         publicCurveEnabled: '已公開 · Tracker 開住時自動更新',
         publicCurveDisabled: '未公開',
         publicCurveLoading: '檢查緊公開狀態…',
         publicCurveSaving: '更新緊公開曲線…',
-        publicCurveNoData: '請先喺目前 HRT 模式記錄用藥，再公開曲線。',
+        publicCurveNoData: '請先記錄用藥，再公開曲線。',
         publicCurveUnavailable: '檢查唔到公開狀態，請遲啲再試。',
         publicCurveError: '更新唔到公開曲線，請再試。',
         publicCurveOccupied: '博客嘅公開曲線而家由另一個帳戶管理。',
