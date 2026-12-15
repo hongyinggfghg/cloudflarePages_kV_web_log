@@ -116,7 +116,7 @@
         box.append(label);
       });
       saveBtn.disabled = box.querySelectorAll('input[type="checkbox"]').length === 0;
-      status.textContent = '勾选一项或多项后保存；首页将按单位分图，时间由左向右为 14 天前至现在。';
+      status.textContent = '勾选一项或多项后保存';
     } catch (error) {
       box.textContent = '无法读取 HRT 曲线设置。请确认 ADMIN_TOKEN、BLOG_KV 和部署状态。';
       status.textContent = error.message || '读取失败';
